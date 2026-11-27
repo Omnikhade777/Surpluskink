@@ -1,0 +1,358 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String            @id @default(uuid()) @db.Uuid
+  name         String
+  userRole     UserRole
+  dateofBirth  DateTime
+  phoneNumber  String
+  email        String            @unique
+  password     String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  profilePhoto String?
+  admin        Admin?
+  documents    Documents[]
+  donar        Donar?
+  ngo          NgoOrganizations?
+  voluenter    Volunenters?
+}
+
+model Admin {
+  id         String   @id @default(uuid()) @db.Uuid
+  employeeId String
+  department String
+  userId     String   @unique @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+model Donar {
+  id                      String            @id @default(uuid()) @db.Uuid
+  organizationName        String
+  organizationType        OrganizationTypes @default(INDIVIDUAL)
+  description             String?
+  orgAddress              String
+  isVerified              Boolean           @default(false)
+  status                  AvaibilityStatus  @default(INACTIVE)
+  preferredNoticeMinutes  String?
+  averageDonationQuantity Int?
+  averageDonationUnit     QuantityUnit?     @default(KG)
+  locality                String
+  city                    String
+  pincode                 String
+  longitude               String
+  latitude                String
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  userId                  String            @unique @db.Uuid
+  user                    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  donation                Donation[]
+
+  @@index([city])
+}
+
+model NgoOrganizations {
+  id                     String           @id @default(uuid()) @db.Uuid
+  address                String
+  organizationName       String
+  isVerified             Boolean          @default(false)
+  status                 AvaibilityStatus @default(INACTIVE)
+  pincode                String
+  locality               String
+  city                   String
+  longitude              String
+  latitude               String
+  serviceArea            String
+  maxDailyCapacity       Int
+  maxQuantityUnite       QuantityUnit     @default(KG)
+  availableMealCapacity  Int
+  availableCapacityUnite QuantityUnit     @default(KG)
+  acceptedDietaryTags    DietaryTags[]    @default([ANY])
+  preferredFoodType      DietaryTags?     @default(ANY)
+  pickupAvailableFrom    DateTime
+  pickupAvailableUntile  DateTime
+  hasOwnVehicle          Boolean          @default(false)
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  userId                 String           @unique @db.Uuid
+  claims                 Claim[]
+  user                   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationName])
+}
+
+model Volunenters {
+  id                   String            @id @default(uuid()) @db.Uuid
+  emergencyContact     String?           @unique
+  emergencyContactName String?
+  vehicleType          Vehicles          @default(BIKE)
+  vehicleNumber        String            @unique
+  isVerified           Boolean           @default(false)
+  maxCapacity          Int
+  maxCapacityUnite     QuantityUnit      @default(KG)
+  serviceArea          String
+  currentStatus        AvaibilityStatus  @default(INACTIVE)
+  availableFrom        DateTime
+  availableTill        DateTime
+  currentLocation      String
+  longitude            String
+  latitude             String
+  rating               Int?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  userId               String            @unique @db.Uuid
+  pickups              PickUps[]
+  volunteerOffers      VolunenterOffer[]
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Donation {
+  id                String            @id @default(uuid()) @db.Uuid
+  pickUpAddr        String
+  droppingAdd       String
+  availableFrom     DateTime
+  availableTill     DateTime
+  description       String?
+  title             String
+  publishedAt       DateTime          @default(now())
+  expiryDeadLine    DateTime
+  estimatedMeal     Int
+  estimatedMealUnit QuantityUnit      @default(KG)
+  status            DonationStatus    @default(DRAFT)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  locality          String
+  city              String
+  longitude         String
+  latitude          String
+  donarId           String            @db.Uuid
+  claims            Claim[]
+  donar             Donar             @relation(fields: [donarId], references: [id], onDelete: Cascade)
+  donationhistory   DonationHistory[]
+  donationitems     DonationItems[]
+
+  @@index([status])
+  @@index([donarId])
+}
+
+model DonationItems {
+  id                  String       @id @default(uuid()) @db.Uuid
+  name                String
+  description         String?
+  imageUrl            String?
+  quantity            Int
+  quantityUnite       QuantityUnit @default(KG)
+  estimatedmeals      Int
+  estimatedMealsUnite QuantityUnit
+  preparedAt          DateTime
+  expiresAt           DateTime
+  dietaryTags         DietaryTags  @default(ANY)
+  donationId          String       @db.Uuid
+  donation            Donation     @relation(fields: [donationId], references: [id])
+
+  @@index([donationId])
+}
+
+model DonationHistory {
+  id              String         @id @default(uuid()) @db.Uuid
+  items           Json[]
+  oldStatus       DonationStatus
+  newStatus       DonationStatus
+  changedByUserId String
+  changedAt       DateTime
+  message         String?
+  donationId      String         @db.Uuid
+  donation        Donation       @relation(fields: [donationId], references: [id])
+
+  @@index([donationId])
+}
+
+model Claim {
+  id              String           @id @default(uuid()) @db.Uuid
+  status          ClaimeStatus     @default(PENDING)
+  claimedAt       DateTime         @default(now())
+  respondedAt     DateTime?
+  messageForDonar String?
+  responseMessage String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  ngoId           String           @db.Uuid
+  donationId      String           @db.Uuid
+  donation        Donation         @relation(fields: [donationId], references: [id])
+  ngoOrganization NgoOrganizations @relation(fields: [ngoId], references: [id])
+  pickup          PickUps?
+
+  @@unique([ngoId, donationId])
+  @@index([status, ngoId])
+  @@index([status, donationId])
+}
+
+model PickUps {
+  id                  String            @id @default(uuid()) @db.Uuid
+  status              PickupStatus      @default(WAITING_FOR_VOLUNTEER)
+  pickUpOtpHash       String
+  pickUpVerifiedAt    DateTime
+  deliveryOtpHash     String
+  deliveryVerifiedAt  DateTime
+  pickUpDeadline      DateTime
+  deliveryDeadline    DateTime
+  pickUpAt            DateTime
+  deliveredAt         DateTime
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  claimId             String            @unique @db.Uuid
+  volunteerAssignedId String            @db.Uuid
+  claim               Claim             @relation(fields: [claimId], references: [id])
+  volunenters         Volunenters       @relation(fields: [volunteerAssignedId], references: [id])
+  volunteerOffers     VolunenterOffer[]
+
+  @@index([volunteerAssignedId])
+  @@index([status])
+}
+
+model VolunenterOffer {
+  id           String               @id @default(uuid()) @db.Uuid
+  pickupId     String               @db.Uuid
+  volunteer_id String               @db.Uuid
+  status       VolunteerOfferStatus @default(PENDING)
+  offeredAt    DateTime             @default(now())
+  respondedAt  DateTime             @default(now())
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @default(now())
+  pickups      PickUps              @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+  volunteer    Volunenters          @relation(fields: [volunteer_id], references: [id], onDelete: Cascade)
+
+  @@unique([volunteer_id, pickupId])
+}
+
+model Documents {
+  id             String          @id @default(uuid()) @db.Uuid
+  documentType   DocumentType
+  documentUrl    String
+  userId         String          @db.Uuid
+  documentVerify DocumentVerify?
+  user           User            @relation(fields: [userId], references: [id])
+
+  @@unique([userId, documentType, documentUrl])
+  @@index([userId])
+}
+
+model DocumentVerify {
+  id         String             @id @default(uuid()) @db.Uuid
+  status     IsdocumentVerified @default(PENDING)
+  verifyAt   DateTime           @default(now())
+  remark     String
+  documentId String             @unique @db.Uuid
+  documnet   Documents          @relation(fields: [documentId], references: [id])
+}
+
+enum OrganizationTypes {
+  RESTAURANT
+  BAKERY
+  CAFE
+  HOTEL
+  INDIVIDUAL
+  EVENTORGANIZER
+  OTHER
+}
+
+enum AvaibilityStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum DietaryTags {
+  VEGITARIAN
+  VEGAN
+  JAIN
+  HALAL
+  NON_VEGITARIAN
+  GLUTEN_FREE
+  ANY
+}
+
+enum QuantityUnit {
+  KG
+  GRAM
+  PACKET
+  LITRE
+  PIECE
+  BOX
+}
+
+enum Vehicles {
+  WALKING
+  BICYCLE
+  BIKE
+  CAR
+  VAN
+  TRUCK
+  ANY
+}
+
+enum DonationStatus {
+  DRAFT
+  AVAILABLE
+  RESERVED
+  PICKUP_ASSIGNED
+  PICK_UP
+  DELIVERED
+  EXPIRED
+  CANCELLED
+}
+
+enum ClaimeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PickupStatus {
+  WAITING_FOR_VOLUNTEER
+  ASSIGNED
+  ACCEPTED
+  PICKED_UP
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum VolunteerOfferStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum DocumentType {
+  ADHAR
+  ORG_LICENSE
+  DRIVING_LICENSE
+}
+
+enum IsdocumentVerified {
+  PENDING
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum UserRole {
+  Admin
+  NGO
+  DONAR
+  VOLUNENTER
+  ANY
+}
