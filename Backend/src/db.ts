@@ -1,9 +1,17 @@
 import { PrismaClient } from "../generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
+import "dotenv/config";
+
+const connectionString=process.env.DATABASE_URL;
+
+if(!connectionString){
+    throw new Error("DATABASE_URL is missing in .env file");
+}
 
 const pool= new Pool({
-    connectionString:process.env.DATABASE_URL,
+    connectionString,
+    connectionTimeoutMillis: 5000,
 });
 
 const adapter=new PrismaPg(pool);
