@@ -23,11 +23,18 @@ const SignUpuser=async(req:Request,res:Response)=>{
         const user=await SignupService(userBody);
 
 
-        const token:String=await createtoken({id:user.id});
+        const token:String= createtoken({id:user.id,role:user.userRole});
+        
+        res.cookie("token",token,{
+            httpOnly:true,
+            secure:false,
+            domain:".localhost",
+            maxAge:7 * 24 * 60 * 60 * 1000,
+            sameSite:"none"
+        });
 
         res.status(201).json({
             message:"user is created successfully!",
-            "token":token,
         });
 
     }catch(error){

@@ -20,20 +20,28 @@ if(!result.success){
 const userBody=result.data;
 const user=await SigninService(userBody);
 
-const token:String=await createtoken({id:user.id});
+const token:string=createtoken({id:user.id,role:user.userRole});
+
+res.cookie("token",token,{
+  httpOnly: true,
+  sameSite:"none",
+  secure:false,
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+  domain:".localhost"
+});
+
 res.status(200).json({
     message:"user login successfully !",
-    "token":token,
 });
 
 }catch(error){
     if(error instanceof AppError){
-        res.status(error.statuscode).json({
+      return  res.status(error.statuscode).json({
          message:error.message
         });
     }
     
-    res.status(500).json({
+   return res.status(500).json({
         message:"internal server error"
     })
 }

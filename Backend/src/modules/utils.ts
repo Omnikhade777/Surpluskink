@@ -13,10 +13,11 @@ export default AppError;
 
 
 
-interface userid{
-    id:string
+interface userdata{
+    id:string,
+    role:string
 }
-export async function createtoken(data:userid):Promise<String>{
- const token=jwt.sign({id:data.id},process.env.JWT_SECREATE!);
+export function createtoken(data:userdata):string{
+ const token=jwt.sign({id:data.id,Userrole:data.role},process.env.JWT_SECREATE!);
  return token;
 }
