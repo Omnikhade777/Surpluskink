@@ -350,9 +350,9 @@ enum IsdocumentVerified {
 }
 
 enum UserRole {
-  Admin
+  ADMIN
   NGO
-  DONAR
-  VOLUNENTER
+  DONOR
+  VOLUNTEER
   ANY
 }

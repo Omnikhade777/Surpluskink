@@ -7,7 +7,14 @@ import { UserRole } from "../../../generated/prisma/enums.js";
    name:z.string().min(2),
    Dob:z.string(),
    password:z.string().min(6),
-   profilePhoto:z.string().optional(),
+   profilePhoto:z.string().nullish(),
    phoneNumber:z.string().min(10).max(10),
    userRole: z.nativeEnum(UserRole),
 });
+
+
+export const SignInObject=SignUpObjct.pick({
+email:true,
+password:true,
+userRole:true
+})

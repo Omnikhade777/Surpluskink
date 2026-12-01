@@ -6,7 +6,7 @@ import AppError, { createtoken } from "../../utils.js";
 
 
 const SignUpuser=async(req:Request,res:Response)=>{
- 
+
     try{
         const body=req.body;
         const result=SignUpObjct.safeParse(body);
@@ -38,6 +38,7 @@ const SignUpuser=async(req:Request,res:Response)=>{
         });
       }
 
+
       return res.status(500).json({
             message: "Internal server error"
         });
@@ -46,7 +47,3 @@ const SignUpuser=async(req:Request,res:Response)=>{
 }
 
 export default SignUpuser;
-
-
-//signup is not accepting the null photolink 
-//spellings are wrong of roles
