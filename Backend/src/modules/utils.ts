@@ -1,5 +1,7 @@
 import jwt from "jsonwebtoken";
 import "dotenv/config"
+import crypto from "node:crypto";
+
 
 class AppError extends Error{
     statuscode:number;
@@ -18,6 +20,12 @@ interface userdata{
     role:string
 }
 export function createtoken(data:userdata):string{
- const token=jwt.sign({id:data.id,Userrole:data.role},process.env.JWT_SECREATE!);
+ const token=jwt.sign({id:data.id,userRole:data.role},process.env.JWT_SECREATE!);
  return token;
+}
+
+
+export async function generateOtp(){
+    const otp= crypto.randomInt(100000,1000000).toString();
+    return otp;
 }

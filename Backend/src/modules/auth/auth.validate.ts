@@ -1,4 +1,4 @@
- import z from "zod";
+import z from "zod";
 import { UserRole } from "../../../generated/prisma/enums.js";
  
  export const SignUpObjct=z.object({
@@ -18,3 +18,7 @@ email:true,
 password:true,
 userRole:true
 })
+
+export const ResetPasswordEmailObject=SignUpObjct.pick({
+  email:true,
+});

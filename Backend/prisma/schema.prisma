@@ -23,6 +23,7 @@ model User {
   donar        Donar?
   ngo          NgoOrganizations?
   voluenter    Volunenters?
+  otpS         Otp[]
 }
 
 model Admin {
@@ -255,7 +256,18 @@ model DocumentVerify {
   documnet   Documents          @relation(fields: [documentId], references: [id])
 }
 
+model Otp {
+  id            String          @id @default(uuid()) @db.Uuid
+  hashotps      String 
+  createdAt     DateTime        @default(now())
+  verifiedAt    DateTime
+  expiredAT     DateTime
+  userId        String          @db.Uuid
+  user          User            @relation(fields: [userId],references: [id])
+}
+
 enum OrganizationTypes {
+
   RESTAURANT
   BAKERY
   CAFE
