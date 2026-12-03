@@ -22,3 +22,15 @@ userRole:true
 export const ResetPasswordEmailObject=SignUpObjct.pick({
   email:true,
 });
+
+export const ResetOtpObject=z.object({
+  otp:z.string().min(6).max(6),
+  otprecordId:z.string()
+});
+
+
+export const RestPassword=z.object({
+  password:z.string().min(6).max(6),
+  userId:z.string()
+});
+

@@ -8,6 +8,7 @@ import ForgetService from "../services/auth.forgetPassword.service.js";
 const ForgetController=async(req:Request,res:Response)=>{
   
     try{
+
     const emailBody=req.body;
     const result=ResetPasswordEmailObject.safeParse(emailBody);
     
@@ -28,12 +29,14 @@ const ForgetController=async(req:Request,res:Response)=>{
 
     const email=result.data.email;
    
-    const otpSendMessageId=await ForgetService(email,otp);
-      
-    if(otpSendMessageId){
+    const otpoperation=await ForgetService(email,otp);
+    
+    if(otpoperation){
         return res.status(200).json({
         message:"otp is send successfully !",
-        messageId:otpSendMessageId
+        messageId:otpoperation.messageid,
+        otprecordid:otpoperation.otpid,
+        
     })
     }
 

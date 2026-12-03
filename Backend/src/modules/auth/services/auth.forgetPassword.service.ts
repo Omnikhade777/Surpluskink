@@ -3,9 +3,15 @@ import "dotenv/config"
 import AppError from "../../utils.js";
 import prisma from "../../../db.js";
 import bcrypt from "bcrypt"
-const ForgetService=async(email:string,otp:string):Promise<string>=>{
-   
-    try{
+
+
+type ForgetServiceResponse = {
+    messageid: string;
+    otpid: string;
+    userId: string;
+};
+
+const ForgetService=async(email:string,otp:string):Promise<ForgetServiceResponse >=>{
      
     const IsusersEmailExist=await prisma.user.findUnique({
         where:{
@@ -14,7 +20,22 @@ const ForgetService=async(email:string,otp:string):Promise<string>=>{
     });
 
     if(!IsusersEmailExist){
+
         throw new AppError("If an account exists with this email, you will receive a password reset OTP",200)
+    }
+    
+    const HashOtp=await bcrypt.hash(otp,10);
+
+    const OtpStored=await prisma.otp.create({
+        data:{
+        hashotps:HashOtp,
+        expiredAT:new Date(Date.now()+5*60*1000),
+        userId:IsusersEmailExist.id
+        }
+    });
+
+    if(!OtpStored){
+       throw new AppError("Failed to process OTP. Please try again later.",500);
     }
 
     const transport=nodemailer.createTransport({
@@ -24,6 +45,7 @@ const ForgetService=async(email:string,otp:string):Promise<string>=>{
             pass:process.env.EMAIL_PASSWORD
         }
     });
+    
 
     const isotpSend=await transport.sendMail({
         from:process.env.EMAIL_USER,
@@ -46,27 +68,25 @@ const ForgetService=async(email:string,otp:string):Promise<string>=>{
         </div>
     `
     });
+    
 
     if(!isotpSend){
-        throw new AppError("failed to send the otp",502);
+        await prisma.otp.delete({
+            where:{
+                id:OtpStored.id
+            }
+        });
+
+
+    throw new AppError("failed to send the otp",502);
+
     }
     
-    const HashOtp=await bcrypt.hash(otp,10);
-
-    const OtpStored=await prisma.otp.create({
-        data:{
-        hashotps:HashOtp,
-        expiredAT:new Date(Date.now()+5*60*1000),
-        userId:IsusersEmailExist.id
-        }
-    });
-
-
-    return isotpSend.messageId;
-
-}catch(error){
-    throw error
-}
+    return { 
+        "messageid":isotpSend.messageId,
+        "otpid":OtpStored.id,
+        "userId":OtpStored.userId
+    };
  
 }
 
