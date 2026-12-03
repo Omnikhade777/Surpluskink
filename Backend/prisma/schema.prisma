@@ -260,7 +260,7 @@ model Otp {
   id            String          @id @default(uuid()) @db.Uuid
   hashotps      String 
   createdAt     DateTime        @default(now())
-  verifiedAt    DateTime
+  verifiedAt    DateTime?
   expiredAT     DateTime
   userId        String          @db.Uuid
   user          User            @relation(fields: [userId],references: [id])

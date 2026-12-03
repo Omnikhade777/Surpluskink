@@ -1,7 +1,7 @@
 import type {Request,Response} from "express";
 import { ResetPasswordEmailObject } from "../auth.validate.js";
-import { generateOtp } from "../../utils.js";
-import sendotp from "../services/auth.forgetPassword.service.js";
+import AppError, { generateOtp } from "../../utils.js";
+import ForgetService from "../services/auth.forgetPassword.service.js";
 
 
 
@@ -27,10 +27,24 @@ const ForgetController=async(req:Request,res:Response)=>{
     }
 
     const email=result.data.email;
-    const isotpsend = await sendotp(email,otp);
+   
+    const otpSendMessageId=await ForgetService(email,otp);
+      
+    if(otpSendMessageId){
+        return res.status(200).json({
+        message:"otp is send successfully !",
+        messageId:otpSendMessageId
+    })
+    }
 
     }catch(error){
-       res.status(500).json({
+        if(error instanceof AppError){
+            return res.status(error.statuscode).json({
+                message:error.message
+            })
+        }
+
+         return res.status(500).json({
         message:"internal server error"
        });
     }
