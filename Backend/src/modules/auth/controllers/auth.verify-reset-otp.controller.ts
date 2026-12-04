@@ -19,7 +19,8 @@ try{
     const otpdata= await VerifyOtpService(result.data);
     if(otpdata){
         return res.status(200).json({
-            message:"otp verified successfully"
+            message:"otp verified successfully",
+            otpid:result.data.otprecordId
         })
     }
 

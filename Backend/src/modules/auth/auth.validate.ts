@@ -29,8 +29,8 @@ export const ResetOtpObject=z.object({
 });
 
 
-export const RestPassword=z.object({
-  password:z.string().min(6).max(6),
-  userId:z.string()
+export const RestPasswordObject=z.object({
+  password:z.string().min(6),
+  otprecordId:z.string()
 });
 

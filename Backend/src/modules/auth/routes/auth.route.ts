@@ -11,7 +11,7 @@ router.post("/register",SignUpuser);
 router.post("/login",SigninUser);
 router.post("/forgetPassword",ForgetController);
 router.post("/verify-reset-otp",VerifyOtpController)
-router.post("/reset-password",ResetPasswordController);
+router.patch("/reset-password",ResetPasswordController);
 
 
 export default router;
