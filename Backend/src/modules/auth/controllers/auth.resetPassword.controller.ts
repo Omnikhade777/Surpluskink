@@ -1,9 +1,9 @@
-import type { Request,Response} from "express";
+import type { NextFunction, Request,Response} from "express";
 import { RestPasswordObject } from "../auth.validate.js";
 import { ResetPassword } from "../services/auth.resetPassword.service.js";
 import AppError from "../../utils.js";
 
-const ResetPasswordController=async(req:Request,res:Response)=>{
+const ResetPasswordController=async(req:Request,res:Response,next:NextFunction)=>{
     
     try{
 
@@ -23,15 +23,7 @@ const ResetPasswordController=async(req:Request,res:Response)=>{
     });
 
 }catch(error){
-    if(error instanceof AppError){
-        return res.status(error.statuscode).json({
-            message:error.message
-        });
-    }
-
-    return res.status(500).json({
-        message:"internal server error"
-    })
+   next(error);
 }
 
 

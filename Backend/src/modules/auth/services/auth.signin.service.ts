@@ -8,7 +8,7 @@ type singindata=z.infer<typeof SignInObject>
 
 const SigninService=async(data:singindata)=>{
 
-    try{
+  
      const user=await prisma.user.findUnique({
         where:{
             email:data.email,
@@ -27,11 +27,6 @@ const SigninService=async(data:singindata)=>{
     }
     
     return user;
-
-   }catch(error){
-     console.log("signin service error",error)
-     throw error;
-   }
 }
 
 export default SigninService;

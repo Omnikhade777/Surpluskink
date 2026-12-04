@@ -3,6 +3,8 @@ import helmet from "helmet";
 import cors from "cors";
 import authrouter from "./modules/auth/routes/auth.route.js";
 import cookieParser from "cookie-parser";
+import ErrorMiddleware from "./modules/middlewares/error.middlewares.js";
+
 const app=express();
 
 app.use(express.json());
@@ -16,5 +18,6 @@ app.use(cors({
 
 app.use("/api/v1",authrouter);
 
+app.use(ErrorMiddleware);
 
 export default app;

@@ -1,11 +1,11 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { SignUpObjct } from "../auth.validate.js";
 import SignupService from "../services/auth.signup_service.js";
 import AppError, { createtoken } from "../../utils.js";
 
 
 
-const SignUpuser=async(req:Request,res:Response)=>{
+const SignUpuser=async(req:Request,res:Response,next:NextFunction)=>{
 
     try{
         const body=req.body;
@@ -39,16 +39,7 @@ const SignUpuser=async(req:Request,res:Response)=>{
 
     }catch(error){
 
-      if(error instanceof AppError){
-        return res.status(error.statuscode).json({
-              message:error.message
-        });
-      }
-
-
-      return res.status(500).json({
-            message: "Internal server error"
-        });
+      next(error)
     }
 
 }

@@ -1,9 +1,9 @@
-import type { Request,Response } from "express";
+import type { NextFunction, Request,Response } from "express";
 import { SignInObject } from "../auth.validate.js";
 import SigninService from "../services/auth.signin.service.js";
 import AppError, { createtoken } from "../../utils.js";
 
-const SigninController=async(req:Request,res:Response)=>{
+const SigninController=async(req:Request,res:Response,next:NextFunction)=>{
 
 try{
   
@@ -35,15 +35,7 @@ res.status(200).json({
 });
 
 }catch(error){
-    if(error instanceof AppError){
-      return  res.status(error.statuscode).json({
-         message:error.message
-        });
-    }
-    
-   return res.status(500).json({
-        message:"internal server error"
-    })
+  next(error);
 }
 }
 

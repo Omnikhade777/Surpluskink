@@ -9,8 +9,6 @@ type Signupdata = z.infer<typeof SignUpObjct>
 
 const SignupService=async(data:Signupdata)=>{
 
-    try{
-
     const Isexist=await prisma.user.findUnique({
         where:{
           email:data.email
@@ -41,15 +39,11 @@ const SignupService=async(data:Signupdata)=>{
             profilePhoto:data.profilePhoto ?? null,
             userRole:role
         }
+        
     });
 
     return user;
 
-    }catch (error) {
-
-    console.error("Signup service error:", error);
-    throw error;
-}
 }
 
 export default SignupService;

@@ -28,6 +28,15 @@ const VerifyOtpService=async(data:ResetpasswordData)=>{
         throw new AppError("otp is invalid",400)
     }
 
+    await prisma.otp.update({
+        where:{
+            id:data.otprecordId
+        },
+        data:{
+            verifiedAt:new Date()
+        }
+    })
+
   return true;
 }
 

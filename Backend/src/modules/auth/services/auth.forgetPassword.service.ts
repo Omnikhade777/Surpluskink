@@ -78,7 +78,7 @@ const ForgetService=async(email:string,otp:string):Promise<ForgetServiceResponse
         });
 
 
-    throw new AppError("failed to send the otp",502);
+     throw new AppError("failed to send the otp",502);
 
     }
     

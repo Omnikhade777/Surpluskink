@@ -1,11 +1,11 @@
-import type {Request,Response} from "express";
+import type {NextFunction, Request,Response} from "express";
 import { ResetPasswordEmailObject } from "../auth.validate.js";
 import AppError, { generateOtp } from "../../utils.js";
 import ForgetService from "../services/auth.forgetPassword.service.js";
 
 
 
-const ForgetController=async(req:Request,res:Response)=>{
+const ForgetController=async(req:Request,res:Response,next:NextFunction)=>{
   
     try{
 
@@ -41,17 +41,8 @@ const ForgetController=async(req:Request,res:Response)=>{
     }
 
     }catch(error){
-        if(error instanceof AppError){
-            return res.status(error.statuscode).json({
-                message:error.message
-            })
-        }
-
-         return res.status(500).json({
-        message:"internal server error"
-       });
+      next(error);
     }
-
 }
 
 export default ForgetController;
