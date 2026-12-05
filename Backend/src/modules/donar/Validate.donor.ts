@@ -2,7 +2,6 @@ import {z} from "zod";
 import { AvaibilityStatus, OrganizationTypes, QuantityUnit } from "../../../generated/prisma/enums.js";
 
 export const donorCreateObject=z.object({
-
   organizationName:z.string(),
   organizationType:z.nativeEnum(OrganizationTypes),
   description:z.string().optional(),
@@ -22,4 +21,4 @@ export const donorCreateObject=z.object({
 });
 
 
-export const donorUpdateObject=donorCreateObject.partial();
+export const donorUpdateObject=donorCreateObject.omit({ userId: true }).partial();
