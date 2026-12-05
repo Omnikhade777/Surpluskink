@@ -1,0 +1,23 @@
+Auth EndPoints
+
+http://localhost:3000/api/v1/register
+http://localhost:3000/api/v1/login
+http://localhost:3000/api/v1/forgetPassword
+http://localhost:3000/api/v1/verify-reset-otp
+http://localhost:3000/api/v1/reset-password
+
+Donar EndPoints
+
+http://localhost:3000/api/v1/create-donar-profile
+http://localhost:3000/api/v1/update-donar-details
+http://localhost:3000/api/v1/delete-donar-profile
+
+Donation EndPoints
+
+http://localhost:3000/api/v1/create-donation
+http://localhost:3000/api/v1/update-donation
+http://localhost:3000/api/v1/delete-donation
+http://localhost:3000/api/v1/publish-donation
+http://localhost:3000/api/v1/get-total-donation
+http://localhost:3000/api/v1/get-total-donation-for?id={user id}
+http://localhost:3000/api/v1/get-donation?status={completed/rejected/delived/not deliverd}
