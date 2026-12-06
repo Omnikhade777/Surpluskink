@@ -6,15 +6,18 @@ import { donorCreateObject } from "../Validate.donor.js";
 const CreateProfile=async(req:Request,res:Response,next:NextFunction)=>{
 
 try{
-    
+ 
+
     const body=req.body;
     const result=donorCreateObject.safeParse(body);
     
     if(!result.success){
       throw new AppError("invalid inputs",400);
     }
-    
+     
+
     const donor=await CreateProfileService(result.data);
+
 
     if(!donor){
        throw new AppError("Failed to create Profile",500);

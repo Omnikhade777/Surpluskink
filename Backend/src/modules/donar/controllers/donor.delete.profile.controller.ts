@@ -4,7 +4,7 @@ import DeleteDonorService from "../services/donor.delete.profile.service.js";
 
 const DeleteDonorRecord=async(req:Request,res:Response,next:NextFunction)=>{
     try{
-     const donorId=req.params.donorId;
+     const donorId=req.User?.id;
 
      if(!donorId || typeof donorId !=="string"){
         throw new AppError("provide donorId",400);

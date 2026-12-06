@@ -5,6 +5,7 @@ import authrouter from "./modules/auth/routes/auth.route.js";
 import cookieParser from "cookie-parser";
 import ErrorMiddleware from "./modules/middlewares/error.middlewares.js";
 import donorrouter from "./modules/donar/routes/donar.route.js";
+import { AuthenticateUser } from "./modules/middlewares/authentication_middleware.js";
 
 const app=express();
 
@@ -18,7 +19,7 @@ app.use(cors({
 }));
 
 app.use("/api/v1",authrouter);
-app.use("/api/v1",donorrouter);
+app.use("/api/v1",AuthenticateUser,donorrouter);
 app.use(ErrorMiddleware);
 
 export default app;

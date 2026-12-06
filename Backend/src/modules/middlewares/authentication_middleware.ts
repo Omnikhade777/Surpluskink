@@ -1,30 +1,37 @@
 import type{Request,Response,NextFunction} from "express"
 import jwt from "jsonwebtoken";
 import "dotenv/config";
+import AppError from "../utils.js";
+import type { MyJwtPayload } from "../../types/jwt.js";
 
 export const AuthenticateUser=async(req:Request,res:Response,next:NextFunction)=>{
  
  try{
 
- const token:string=await req.cookies.token;
- console.log("token",token)
+ const token:string= req.cookies.token;
+
  if(!token){
-    return res.status(401).json({
-        message:"token is missing"
-    });
+   throw new AppError("token is missing",401)
  }
 
- const User=jwt.verify(token,process.env.JWT_SECREATE!);
+ const User=jwt.verify(token,process.env.JWT_SECREATE!) as MyJwtPayload;
  
- req.User=User;
+ if(!User){
+  throw new AppError("invalid jwt",400);
+ }
+
+
+ req.User={
+    id:User.id,
+    userRole:User.userRole
+ };
+
 
  return next();
 
 }catch(error){
 
-  return res.status(500).json({
-    message:"internal server error"
-  });
+  next(error);
 
 }
 }

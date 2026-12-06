@@ -1,5 +1,6 @@
 import type { Request,Response,NextFunction } from "express"
 import prisma from "../../db.js";
+import AppError from "../utils.js";
 
 
 export const AuthorizedUser=async(req:Request,res:Response,next:NextFunction)=>{
@@ -8,11 +9,10 @@ try{
 
         
     const user=req.User;
-
-    if (!user || typeof user === "string") { //because it user should contain the object not string after jwt.verify
-        return res.status(401).json({
-            message: "Unauthorized user"
-        });
+    
+    console.log(user?.id)
+    if (!user || typeof user === "string") { //because ,user should contain the object not string after jwt.verify
+        throw new AppError("unauthorized user",401);
     }
 
     const verify=await prisma.user.findUnique({
@@ -23,24 +23,15 @@ try{
 
 
     if(verify?.userRole !== user?.userRole){
-        return res.status(403).json({
-            message:"access denied"
-        });
+        throw new AppError("access denied",403)
     }
 
-
-    res.status(200).json({
-        message:"authorized user",
-    })
-
-
+  
   return next();
 
 }catch(error){
     
-    return res.status(500).json({
-        message:"internal server error",
-    });
+   next(error)
 }
 
 }

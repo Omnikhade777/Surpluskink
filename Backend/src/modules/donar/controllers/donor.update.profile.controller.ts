@@ -9,7 +9,7 @@ const UpdateDonorProfile=async(req:Request,res:Response,next:NextFunction)=>{
   try{
 
   const body=req.body;
-  const donorId=req.params.donorId;
+  const donordata=req.User;
 
   const result=donorUpdateObject.safeParse(body);
   
@@ -17,11 +17,11 @@ const UpdateDonorProfile=async(req:Request,res:Response,next:NextFunction)=>{
     throw new AppError("invalid Inputs",400);
   }
 
-   if(!donorId){
-    throw new AppError("invalid Inputs",400);
+   if(!donordata){
+    throw new AppError("User id is missing",400);
   }
 
-  const IsdonorUpdate=await UpdateDonorService(result.data,donorId);
+  const IsdonorUpdate=await UpdateDonorService(result.data,donordata);
    
   if(!IsdonorUpdate){
     throw new AppError("Faild to update the record",500);
