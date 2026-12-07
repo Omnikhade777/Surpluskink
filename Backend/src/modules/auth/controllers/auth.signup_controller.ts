@@ -35,6 +35,7 @@ const SignUpuser=async(req:Request,res:Response,next:NextFunction)=>{
 
         res.status(201).json({
             message:"user is created successfully!",
+            id:user.id
         });
 
     }catch(error){

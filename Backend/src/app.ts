@@ -6,7 +6,7 @@ import cookieParser from "cookie-parser";
 import ErrorMiddleware from "./modules/middlewares/error.middlewares.js";
 import donorrouter from "./modules/donar/routes/donar.route.js";
 import { AuthenticateUser } from "./modules/middlewares/authentication_middleware.js";
-
+import donationrouter from "./modules/donation/routes/donation.route.js"
 const app=express();
 
 app.use(express.json());
@@ -18,8 +18,11 @@ app.use(cors({
     credentials:true
 }));
 
+
 app.use("/api/v1",authrouter);
-app.use("/api/v1",AuthenticateUser,donorrouter);
+app.use(AuthenticateUser)
+app.use("/api/v1",donorrouter);
+app.use("/api/v1",donationrouter);
 app.use(ErrorMiddleware);
 
 export default app;

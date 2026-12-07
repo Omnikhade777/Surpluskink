@@ -21,6 +21,7 @@ export const AuthenticateUser=async(req:Request,res:Response,next:NextFunction)=
  }
 
 
+ 
  req.User={
     id:User.id,
     userRole:User.userRole
