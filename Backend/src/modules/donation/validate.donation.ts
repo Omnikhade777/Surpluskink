@@ -17,3 +17,5 @@ export const donationObject=z.object({
   longitude:z.string(),
   latitude:z.string(),
 });
+
+export const updatedonationObject=donationObject.partial();
