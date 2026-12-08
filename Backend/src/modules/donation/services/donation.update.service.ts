@@ -4,21 +4,24 @@ import { updatedonationObject } from "../validate.donation.js";
 import type {z} from "zod";
 
 type donationdata=z.infer<typeof updatedonationObject>
-const UpdateDonationService=async(data:donationdata)=>{
-
-    if(!Donor){
-        throw new AppError("Internal server Error",500);
+const UpdateDonationService=async(data:donationdata,donationdId:string)=>{
+    
+    const validdata=Object.fromEntries(Object.entries(data).filter(([key,values])=>values !== undefined));
+       
+    if(Object.keys(validdata).length===0){
+        throw new AppError("invalid request",400);
     }
-
-    const donorupdate=await prisma.donation.update({
+    
+    const updatedDonation=await prisma.donation.update({
          where:{
-            donarId:Donor.id
+             id:donationdId
          },
          data:{
-
+               ...validdata 
          }
     });
 
+    return updatedDonation;
 }
 
 export default UpdateDonationService;

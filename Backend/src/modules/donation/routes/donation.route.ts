@@ -9,6 +9,6 @@ const router=Router();
 router.use(AuthorizedUser);
 router.use(AllowRoles("DONOR"));
 router.post("/create-donation",CreatDonationController);
-router.patch("/update-donation",UpdateDonationController);
+router.patch("/update-donation/:donationId",UpdateDonationController);
 
 export default router;
