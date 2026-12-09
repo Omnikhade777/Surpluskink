@@ -11,6 +11,8 @@ Donar EndPoints
 http://localhost:3000/api/v1/create-donar-profile
 http://localhost:3000/api/v1/update-donar-details
 http://localhost:3000/api/v1/delete-donar-profile
+http://localhost:3000/api/v1/get-total-donation
+http://localhost:3000/api/v1/get-donation?status={completed/rejected/delived/not deliverd}
 
 Donation EndPoints
 
@@ -18,5 +20,12 @@ http://localhost:3000/api/v1/create-donation
 http://localhost:3000/api/v1/update-donation
 http://localhost:3000/api/v1/delete-donation
 http://localhost:3000/api/v1/publish-donation --remain
-http://localhost:3000/api/v1/get-total-donation
-http://localhost:3000/api/v1/get-donation?status={completed/rejected/delived/not deliverd}
+http:
+
+Donation items
+
+http://localhost:3000/api/v1/create-donation-items
+http://localhost:3000/api/v1/update-donation-items
+http://localhost:3000/api/v1/delete-donation-items
+
+

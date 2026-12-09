@@ -1,13 +1,21 @@
 import jwt from "jsonwebtoken";
 import "dotenv/config"
 import crypto from "node:crypto";
+import type { ZodIssue } from "zod";
+
+
 
 
 class AppError extends Error{
     statuscode:number;
-    constructor(message:string,statucode:number){
+    error?:ZodIssue[];
+    constructor(message:string,statucode:number,error?:ZodIssue[]){
         super(message);
         this.statuscode=statucode;
+        
+        if(error){
+            this.error=error
+        }
     }
 }
 
@@ -29,3 +37,4 @@ export async function generateOtp(){
     const otp= crypto.randomInt(100000,1000000).toString();
     return otp;
 }
+

@@ -7,7 +7,7 @@ interface filterdata{
  sort?:string | undefined,
  status?:string | undefined
 }
-export const TotalDonationsService=async(id:string,filter:filterdata)=>{
+export const GetDonationsService=async(id:string,filter:filterdata)=>{
       
     const WhereCondition:Prisma.DonationWhereInput={};
 

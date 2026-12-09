@@ -1,5 +1,5 @@
 import {z} from "zod";
-import { DonationStatus, QuantityUnit } from "../../../generated/prisma/enums.js";
+import { DietaryTags, DonationStatus, QuantityUnit } from "../../../generated/prisma/enums.js";
 
 export const donationObject=z.object({
   pickUpAddr:z.string(),
@@ -19,3 +19,20 @@ export const donationObject=z.object({
 });
 
 export const updatedonationObject=donationObject.partial();
+
+
+export const donationItems=z.object({
+  name:z.string(),
+  description:z.string().optional(),
+  imageUrl:z.string().optional(),
+  quantity:z.number(),
+  quantityUnite:z.nativeEnum(QuantityUnit),
+  estimatedmeals:z.number(),
+  estimatedMealsUnite:z.nativeEnum(QuantityUnit),
+  preparedAt:z.string().datetime(),
+  expiresAt:z.string().datetime(),
+  dietaryTags:z.nativeEnum(DietaryTags),
+  donationId :z.string(),
+});
+
+export const updatedonationitemObject=donationItems.omit({donationId:true}).partial();

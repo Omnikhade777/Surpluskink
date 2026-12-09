@@ -1,10 +1,10 @@
 import type {Request,Response, NextFunction } from "express";
-import {TotalDonationsService } from "../services/donor.donation.service.js";
+import {GetDonationsService} from "../services/donor.donation.service.js";
 import AppError from "../../utils.js";
 import type { DonationStatus } from "../../../../generated/prisma/enums.js";
 
 
-export const TotalDonations=async(req:Request,res:Response,next:NextFunction)=>{
+export const GetDonations=async(req:Request,res:Response,next:NextFunction)=>{
 try{
 
       const userid=req.User?.id; 
@@ -14,8 +14,7 @@ try{
         throw new AppError("userId is missing",400);
       }
 
-      const donations=await TotalDonationsService(userid,
-        {
+      const donations=await GetDonationsService(userid,{
         sort: typeof sort==="string"? sort:undefined,
         status: typeof status==="string"?status as DonationStatus:undefined
     });
