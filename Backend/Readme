@@ -20,12 +20,16 @@ http://localhost:3000/api/v1/create-donation
 http://localhost:3000/api/v1/update-donation
 http://localhost:3000/api/v1/delete-donation
 http://localhost:3000/api/v1/publish-donation --remain
-http:
+http://localhost:3000/api/v1/delete/allitems  --remain
+
 
 Donation items
 
 http://localhost:3000/api/v1/create-donation-items
 http://localhost:3000/api/v1/update-donation-items
 http://localhost:3000/api/v1/delete-donation-items
+
+
+
 
 

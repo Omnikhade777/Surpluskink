@@ -13,12 +13,13 @@ const UpdateItemsController=async(req:Request,res:Response,next:NextFunction)=>{
    if(!result.success){
     throw new AppError("invalid inputs",400,result.error.issues);
    }
+   console.log(result.data)
 
-    if(typeof req.query.Id !=="string"){
+    if(typeof req.params.Id !=="string"){
     throw new AppError("invalid inputs",400);
    }
     
-   const updateitemRecord=await UpdateDonationitemsService(result.data,req.query.Id);
+   const updateitemRecord=await UpdateDonationitemsService(result.data,req.params.Id);
 
    return res.status(200).json({
     success:true,

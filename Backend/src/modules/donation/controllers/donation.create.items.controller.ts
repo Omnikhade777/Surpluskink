@@ -8,11 +8,11 @@ const CreateDonationitems=async(req:Request,res:Response,next:NextFunction)=>{
   const result=donationItems.safeParse(body);
   try{
 
-       if(!result.success || typeof req.query.donationId !== "string"){
+       if(!result.success){
           throw new AppError("invalid inputs",400);
        }
   
-        const createitems=await CreateItemService(result.data,req.query.donationId);
+        const createitems=await CreateItemService(result.data);
 
         return res.status(201).json({
             success:true,

@@ -4,14 +4,14 @@ import type { z } from "zod";
 
 type itemsdata=z.infer<typeof donationItems>;
 
-const CreateItemService=async(data:itemsdata,donationId:string)=>{
+const CreateItemService=async(data:itemsdata)=>{
      
     const donationItems=await prisma.donationItems.create({
          data:{
             ...data,
             description:data.description ??  null,
             imageUrl:data.imageUrl ??  null,
-            donationId:donationId
+            donationId:data.donationId
          }
     });
 

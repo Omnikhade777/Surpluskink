@@ -4,8 +4,6 @@ import crypto from "node:crypto";
 import type { ZodIssue } from "zod";
 
 
-
-
 class AppError extends Error{
     statuscode:number;
     error?:ZodIssue[];
@@ -23,14 +21,17 @@ export default AppError;
 
 
 
+
 interface userdata{
     id:string,
     role:string
 }
+
 export function createtoken(data:userdata):string{
  const token=jwt.sign({id:data.id,userRole:data.role},process.env.JWT_SECREATE!);
  return token;
 }
+
 
 
 export async function generateOtp(){
@@ -38,3 +39,32 @@ export async function generateOtp(){
     return otp;
 }
 
+
+export 
+
+
+
+
+
+
+function calculateDistance(lat1: number,lon1: number,lat2: number,lon2: number):number{
+  const R = 6371;
+
+  const toRadians = (degree: number) => {
+    return (degree * Math.PI) / 180;
+  };
+
+  const dLat = toRadians(lat2 - lat1);
+  const dLon = toRadians(lon2 - lon1);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRadians(lat1)) *
+      Math.cos(toRadians(lat2)) *
+      Math.sin(dLon / 2) ** 2;
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return R * c;
+  
+}

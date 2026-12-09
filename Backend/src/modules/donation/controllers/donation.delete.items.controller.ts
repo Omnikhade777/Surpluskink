@@ -5,7 +5,7 @@ import { DeleteitemsService } from "../services/donation.delete.item.service.js"
 
 const DeleteitemsController=async(req:Request,res:Response,next:NextFunction)=>{
      
-    const itemId=req.query.Id;
+    const itemId=req.params.Id;
  
 try{
 
