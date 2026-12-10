@@ -6,7 +6,9 @@ export const PublishDonationService=async(donationId:string)=>{
         where:{
             id:donationId
         }
-    })
+    });
+
+    
     // get the city 
     // filter the donations by city/isactive/isverified
     //calculate geographical distance 

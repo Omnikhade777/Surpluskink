@@ -5,7 +5,7 @@ export const ngoObject = z.object({
 
   address: z.string().min(5),
   organizationName: z.string().min(3),
-  isVerified: z.boolean().optional(),
+  isVerified: z.boolean(),
   status: z.nativeEnum(AvaibilityStatus),
   pincode: z.string().length(6),
   locality: z.string().min(2),
@@ -13,15 +13,15 @@ export const ngoObject = z.object({
   longitude: z.string(),
   latitude: z.string(),
   serviceArea: z.string().min(2),
-  maxDailyCapacity: z.number().int().positive(),
+  maxDailyCapacity: z.number().int().positive(), //0 is not accepted
   maxQuantityUnite: z.nativeEnum(QuantityUnit),
-  availableMealCapacity: z.number().int().nonnegative(),
+  availableMealCapacity: z.number().int().nonnegative(), // 0 is accepted
   availableCapacityUnite: z.nativeEnum(QuantityUnit),
   acceptedDietaryTags: z.array(z.nativeEnum(DietaryTags)),
-  preferredFoodType: z.nativeEnum(DietaryTags).nullable().optional(),
+  preferredFoodType: z.nativeEnum(DietaryTags),
   pickupAvailableFrom: z.string().datetime(),
   pickupAvailableUntile: z.string().datetime(),
-  hasOwnVehicle: z.boolean().optional(),
+  hasOwnVehicle: z.boolean(),
   userId: z.string().uuid()
   
 });

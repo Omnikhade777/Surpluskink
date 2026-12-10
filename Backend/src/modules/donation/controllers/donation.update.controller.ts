@@ -12,7 +12,7 @@ const UpdateDonationController=async(req:Request,res:Response,next:NextFunction)
     if(!result.success || typeof donationId!=="string"){
        throw new AppError("invalid inputs",400);
     }
-
+  
     const updateDonation=await UpdateDonationService(result.data,donationId);
 
     return res.status(200).json({
