@@ -8,7 +8,7 @@ const CreateNgoController=async(req:Request,res:Response,next:NextFunction)=>{
     const body=req.body;
     const userid=req.User?.id;
     const result=ngoObject.safeParse(body);
-  
+    console.log(result.error?.issues)
  try{
 
     if(!result.data || typeof userid != "string"){

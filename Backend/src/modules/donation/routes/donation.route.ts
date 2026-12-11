@@ -16,9 +16,9 @@ router.use(AllowRoles("DONOR"));
 router.post("/create-donation",CreatDonationController);
 router.patch("/update-donation/:donationId",UpdateDonationController);
 router.delete("/delete-donation/:donationId",DonationDeleteController);
-router.post("/donation/create/items",CreateDonationitems);
-router.patch("/donation/update/items/:Id",UpdateItemsController);
-router.delete("/donation/delete/items/:Id",DeleteitemsController);
-router.post("/donor/publish/donation/:donationId",PublishDonationConttroller)
+router.post("/create/items",CreateDonationitems);
+router.patch("/update/items/:Id",UpdateItemsController);
+router.delete("/delete/items/:Id",DeleteitemsController);
+router.patch("/donor/publish/donation/:donationId",PublishDonationConttroller)
 
 export default router;

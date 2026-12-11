@@ -22,6 +22,4 @@ export const ngoObject = z.object({
   pickupAvailableFrom: z.string().datetime(),
   pickupAvailableUntile: z.string().datetime(),
   hasOwnVehicle: z.boolean(),
-  userId: z.string().uuid()
-  
 });

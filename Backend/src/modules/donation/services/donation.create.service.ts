@@ -20,7 +20,8 @@ const CreateDonationService=async(donationdata:donation,userid:string)=>{
         data:{
             ...donationdata,
             description:donationdata.description ?? null,
-            donarId:Donar.id
+            donarId:Donar.id,
+            publishedAt:donationdata.publishedAt ?? null
         }
     });
    

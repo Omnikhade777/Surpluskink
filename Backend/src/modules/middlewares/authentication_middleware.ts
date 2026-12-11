@@ -20,12 +20,13 @@ export const AuthenticateUser=async(req:Request,res:Response,next:NextFunction)=
   throw new AppError("invalid jwt",400);
  }
 
-
+console.log("Decoded JWT:",User );
  
  req.User={
     id:User.id,
     userRole:User.userRole
  };
+
 
 
  return next();

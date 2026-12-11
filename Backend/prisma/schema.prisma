@@ -78,7 +78,7 @@ model NgoOrganizations {
   availableMealCapacity  Int
   availableCapacityUnite QuantityUnit     @default(KG)
   acceptedDietaryTags    DietaryTags[]    @default([ANY])
-  preferredFoodType      DietaryTags?     @default(ANY)
+  preferredFoodType      DietaryTags     @default(ANY)
   pickupAvailableFrom    DateTime
   pickupAvailableUntile  DateTime
   hasOwnVehicle          Boolean          @default(false)
@@ -124,7 +124,7 @@ model Donation {
   availableTill     DateTime
   description       String?
   title             String
-  publishedAt       DateTime          @default(now()) //it should be not default
+  publishedAt       DateTime?     
   expiryDeadLine    DateTime
   estimatedMeal     Int
   estimatedMealUnit QuantityUnit      @default(KG)

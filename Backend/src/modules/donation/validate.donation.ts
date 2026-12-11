@@ -8,6 +8,7 @@ export const donationObject=z.object({
   availableTill:z.string().datetime(),
   description:z.string().optional(),
   title:z.string(),
+  publishedAt:z.string().datetime().optional(),
   expiryDeadLine:z.string().datetime(),
   estimatedMeal:z.number(),
   estimatedMealUnit:z.nativeEnum(QuantityUnit),

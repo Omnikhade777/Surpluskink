@@ -12,10 +12,10 @@ import PublishDonation from "../../donation/controllers/donor.donation.publish.c
 const router = Router();
 router.use(AuthorizedUser);
 router.use(AllowRoles("DONOR"))
-router.post("/donor/profile/me",CreateProfile);
-router.patch("/donor/update",UpdateDonorProfile); //you can change the donorId based on wether you want to take it form params or want to take it from token form authorization middleware 
-router.delete("/donor/delete",DeleteDonorRecord);
-router.get("/donor/donations",GetDonations);
+router.post("/profile/me",CreateProfile);
+router.patch("/update",UpdateDonorProfile); //you can change the donorId based on wether you want to take it form params or want to take it from token form authorization middleware 
+router.delete("/delete",DeleteDonorRecord);
+router.get("/donations",GetDonations);
 
 
 export default router;
