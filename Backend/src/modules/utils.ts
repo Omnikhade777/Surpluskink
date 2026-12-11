@@ -68,3 +68,9 @@ function calculateDistance(lat1: number,lon1: number,lat2: number,lon2: number):
   return R * c;
   
 }
+
+
+export function CalculateTimeBasedOnDistance(distance:number):number{
+    const time=(distance/30) //can change the speed 
+    return Math.ceil(time*60);
+}
