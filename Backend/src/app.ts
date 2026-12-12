@@ -8,6 +8,7 @@ import donorrouter from "./modules/donar/routes/donar.route.js";
 import { AuthenticateUser } from "./modules/middlewares/authentication_middleware.js";
 import donationrouter from "./modules/donation/routes/donation.route.js"
 import ngorouter from "./modules/ngo/routes/ngo.routes.js"
+import Documentrouter from "./modules/Documents/routes/document.route.js"
 const app=express();
 
 app.use(express.json());
@@ -22,6 +23,7 @@ app.use(cors({
 
 app.use("/api/v1",authrouter);
 app.use(AuthenticateUser)
+app.use("/api/v1/documents",Documentrouter)
 app.use("/api/v1/donor",donorrouter);
 app.use("/api/v1/donation",donationrouter);
 app.use("/api/v1/ngo",ngorouter);

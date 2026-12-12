@@ -1,8 +1,9 @@
 
 
-import { DonationStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
 import AppError, { calculateDistance, CalculateTimeBasedOnDistance } from "../../utils.js";
+
+//it need some nurishment
 
 const GetNearDonationsService=async(userid:string)=>{
 
@@ -25,7 +26,7 @@ const GetNearDonationsService=async(userid:string)=>{
 
     const ThreeHourFromNow = new Date(Date.now() + 3 * 60 * 60 * 1000);
     //add other filters like daily capacity to accept, servicearea
-
+   
     const ngodata=await prisma.ngoOrganizations.findUnique({
         where:{
             userId:userid
@@ -50,42 +51,42 @@ const GetNearDonationsService=async(userid:string)=>{
     const doantiondata=await prisma.donation.findMany({
 
         where:{
-            status:DonationStatus.AVAILABLE,
-            OR:[
-                {locality:ngodata?.locality},  //use a geographical radius, for example 10 km, 20 km, or 30 km, instead of relying only on city and locality. later
-                {city:ngodata.city},
-                {city:ngodata.serviceArea}
-            ],
-            estimatedMeal:{
-                some:{},
-                lte:ngodata.availableMealCapacity
-            },
-            estimatedMealUnit:ngodata.availableCapacityUnite,
+            // status:DonationStatus.AVAILABLE,
+            // OR:[
+            //     {locality:ngodata?.locality},  //use a geographical radius, for example 10 km, 20 km, or 30 km, instead of relying only on city and locality. later
+            //     {city:ngodata.city},
+            //     {city:ngodata.serviceArea}
+            // ],
+            // estimatedMeal:{
+            //     some:{},  ------->{ here in estimatedMeal and estimatedMealUnit there is some error }
+            //     lte:ngodata.availableMealCapacity
+            // },
+        //     estimatedMealUnit:ngodata.availableCapacityUnite,
             donationitems:{
-                some:{},
+               some:{},
                 every:{
                     dietaryTags:{
                         in:ngodata.acceptedDietaryTags
                     }
                 }
             },
-            availableFrom:{
-                lte:ngodata.pickupAvailableUntile
+        //     availableFrom:{
+        //         lte:ngodata.pickupAvailableUntile
 
-            },
-            availableTill:{
-                gte:ngodata.pickupAvailableFrom
-            },
+        //     },
+        //     availableTill:{
+        //         gte:ngodata.pickupAvailableFrom
+        //     },
 
-            expiryDeadLine:{
-                    gt:now,  //Is three hours enough for the NGO to claim, assign a volunteer, pick up and deliver the donation?
-                    lt:startOfTomorrow                      //you may eventually want to calculate the required time using estimated pickup and delivery duration.
-             }, 
+        //     expiryDeadLine:{
+        //             gt:now,  //Is three hours enough for the NGO to claim, assign a volunteer, pick up and deliver the donation?
+        //             lt:startOfTomorrow                      //you may eventually want to calculate the required time using estimated pickup and delivery duration.
+        //      }, 
 
-           publishedAt: {
-               gte: startOfToday,
-               lt: startOfTomorrow
-            }
+        //    publishedAt: {
+        //        gte: startOfToday,
+        //        lt: startOfTomorrow
+        //     }
         },
 
         include:{
