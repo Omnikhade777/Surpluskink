@@ -4,12 +4,14 @@ import { AuthorizedUser } from "../../middlewares/authorization_middleware.js";
 import AllowRoles from "../../middlewares/allowUserRoles.middleware.js";
 import GetNearDonations from "../controller/ngo.getdonations.controller.js";
 import NgoGetDataController from "../controller/ngo.get.controller.js";
+import DeleteNgoProfileController from "../controller/ngo.delete.profile.controller.js";
 const router=Router();
 
 router.use(AuthorizedUser);
 router.use(AllowRoles("NGO"))
 router.post("/create",CreateNgoController);
 router.get("/profile/me",NgoGetDataController);
+router.delete("/delete/profile/me",DeleteNgoProfileController);
 router.get("/get-all-near/donations-to-ngo",GetNearDonations)
 //finding near donation should be done on ngo route and filtering as well 
 export default router;

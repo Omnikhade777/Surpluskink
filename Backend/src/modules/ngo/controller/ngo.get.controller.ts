@@ -9,7 +9,7 @@ const NgoGetDataController=async(req:Request,res:Response,next:NextFunction)=>{
    try{
 
    if(!userId){
-    throw new AppError("Token is missing",400);
+    throw new AppError("Invalid token or userid is missing",400);
    }
 
    const ngodata=await NgoGetDataService(userId);
@@ -17,7 +17,7 @@ const NgoGetDataController=async(req:Request,res:Response,next:NextFunction)=>{
    return res.status(200).json({
     success:true,
     message:"data fetched successfully !",
-    data:ngodata
+    data:ngodata ? ngodata :[]
    });
 
 }catch(error){
