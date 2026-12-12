@@ -8,6 +8,7 @@ export const documentObject=z.object({
 
 export const documentVerify=z.object({
     status:z.nativeEnum(IsdocumentVerified),
-    remart:z.string().optional(),
+    remark:z.string(),
+    
 
 });
