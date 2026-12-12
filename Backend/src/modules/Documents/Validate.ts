@@ -12,3 +12,6 @@ export const documentVerify=z.object({
     
 
 });
+
+export const documentUpdate=documentObject.partial();
+

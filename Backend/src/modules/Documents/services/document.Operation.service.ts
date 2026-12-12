@@ -7,6 +7,9 @@ const DocumenFetchService=async(userid:string)=>{
     const documents=await prisma.documents.findMany({
         where:{
             userId:userid
+        },
+        include:{
+            documentVerify:true
         }
     });
 
