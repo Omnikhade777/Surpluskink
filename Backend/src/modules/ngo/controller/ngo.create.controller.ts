@@ -8,13 +8,14 @@ const CreateNgoController=async(req:Request,res:Response,next:NextFunction)=>{
     const body=req.body;
     const userid=req.User?.id;
     const result=ngoObject.safeParse(body);
-    console.log(result.error?.issues)
+   
  try{
-
+        
     if(!result.data || typeof userid != "string"){
+        console.log(result.error?.issues)
         throw new AppError("invalid input values",400);
     }
-
+    //  console.log(result.data)
     const createngo=await CreateNgoService(result.data,userid)
      
    return res.status(201).json({

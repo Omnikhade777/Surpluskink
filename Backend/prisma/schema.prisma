@@ -72,13 +72,13 @@ model NgoOrganizations {
   city                   String
   longitude              String
   latitude               String
-  serviceArea            String
+  serviceArea            String //idealy should be array because there can be multiple service areas
   maxDailyCapacity       Int
   maxQuantityUnite       QuantityUnit     @default(KG)
-  availableMealCapacity  Int
+  availableMealCapacity  Int   //it should be not null
   availableCapacityUnite QuantityUnit     @default(KG)
   acceptedDietaryTags    DietaryTags[]    @default([ANY])
-  preferredFoodType      DietaryTags     @default(ANY)
+  preferredFoodType      DietaryTags      @default(ANY)
   pickupAvailableFrom    DateTime
   pickupAvailableUntile  DateTime
   hasOwnVehicle          Boolean          @default(false)
@@ -126,7 +126,7 @@ model Donation {
   title             String
   publishedAt       DateTime?     
   expiryDeadLine    DateTime
-  estimatedMeal     Int
+  estimatedMeal     Int   //idealy it shoudl be not null 
   estimatedMealUnit QuantityUnit      @default(KG)
   status            DonationStatus    @default(DRAFT)
   createdAt         DateTime          @default(now())

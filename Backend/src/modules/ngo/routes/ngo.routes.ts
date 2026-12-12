@@ -3,7 +3,7 @@ import CreateNgoController from "../controller/ngo.create.controller.js";
 import { AuthorizedUser } from "../../middlewares/authorization_middleware.js";
 import AllowRoles from "../../middlewares/allowUserRoles.middleware.js";
 import GetNearDonations from "../controller/ngo.getdonations.controller.js";
-import NgoGetDataController from "../controller/ngo.get..ngoprofiledata.controller.js";
+import NgoGetDataController from "../controller/ngo.get.ngoprofiledata.controller.js";
 import DeleteNgoProfileController from "../controller/ngo.delete.profile.controller.js";
 import UpdateNgoProfile from "../controller/ngo.update.controller.js";
 const router=Router();

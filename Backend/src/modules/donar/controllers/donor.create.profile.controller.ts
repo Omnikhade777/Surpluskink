@@ -7,7 +7,6 @@ const CreateProfile=async(req:Request,res:Response,next:NextFunction)=>{
 
 try{
  
-
     const body=req.body;
     const result=donorCreateObject.safeParse(body);
     
@@ -15,6 +14,7 @@ try{
       throw new AppError("invalid inputs",400);
     }
      
+    
 
     const donor=await CreateProfileService(result.data);
 

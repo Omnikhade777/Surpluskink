@@ -6,7 +6,7 @@ import type {z} from "zod";
 type ngodata=z.infer<typeof ngoObject>;
 
 const CreateNgoService=async(data:ngodata,userid:string)=>{
-         
+    // console.log(data)
     const NgoRecord=await prisma.ngoOrganizations.create({
         data:{
             ...data,
@@ -14,6 +14,7 @@ const CreateNgoService=async(data:ngodata,userid:string)=>{
         }
     });
 
+    console.log(NgoRecord)
     return NgoRecord;
 }
 
