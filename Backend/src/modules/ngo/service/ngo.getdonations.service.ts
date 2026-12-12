@@ -65,7 +65,8 @@ const GetNearDonationsService=async(userid:string)=>{
     const donationlatitude=Number(x.latitude);
     const donationlongitude=Number(x.longitude);    
 
-    if(!ngolatitude || !ngolongitude || !donationlatitude || !donationlongitude){ throw new AppError("longitude or latitude is missing",400)}
+    if(!ngolatitude || !ngolongitude || !donationlatitude || !donationlongitude){ 
+        throw new AppError("longitude or latitude is missing",400)}
 
     const distance=calculateDistance(ngolatitude,ngolongitude,donationlatitude,donationlongitude);
 

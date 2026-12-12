@@ -1,6 +1,6 @@
 import type {Request,Response,NextFunction} from "express";
 import AppError from "../../utils.js";
-import NgoGetDataService from "../service/ngo.get.service.js";
+import NgoGetDataService from "../service/ngo.get.profiledata.service.js";
 
 
 const NgoGetDataController=async(req:Request,res:Response,next:NextFunction)=>{

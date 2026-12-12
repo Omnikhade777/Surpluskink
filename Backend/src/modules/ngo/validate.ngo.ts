@@ -23,3 +23,8 @@ export const ngoObject = z.object({
   pickupAvailableUntile: z.string().datetime(),
   hasOwnVehicle: z.boolean(),
 });
+
+
+
+export const updatengoObject=ngoObject.omit({isVerified:true}).partial();
+
