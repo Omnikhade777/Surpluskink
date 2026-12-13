@@ -26,5 +26,9 @@ export const ngoObject = z.object({
 
 
 
-export const updatengoObject=ngoObject.omit({isVerified:true}).partial();
+export const updatengoObject=ngoObject.partial();
 
+export const claimObject=z.object({
+  messageForDonar:z.string().optional(),
+
+})

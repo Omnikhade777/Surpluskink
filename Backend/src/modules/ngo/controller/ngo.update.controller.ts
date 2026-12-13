@@ -16,7 +16,7 @@ try{
     if(!result.success || typeof userId != "string"){
         throw new AppError("invalid inputs",400);
     }
-    
+    console.log(result.data)
     const IsdataUpdate=await UpdateDonationService(result.data,userId)
     
     return res.status(200).json({
