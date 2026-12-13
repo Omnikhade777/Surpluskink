@@ -23,10 +23,10 @@ app.use(cors({
 
 app.use("/api/v1",authrouter);
 app.use(AuthenticateUser)
-app.use("/api/v1/documents",Documentrouter)
 app.use("/api/v1/donor",donorrouter);
 app.use("/api/v1/donation",donationrouter);
 app.use("/api/v1/ngo",ngorouter);
+app.use("/api/v1/documents",Documentrouter)
 app.use(ErrorMiddleware);
 
 export default app;

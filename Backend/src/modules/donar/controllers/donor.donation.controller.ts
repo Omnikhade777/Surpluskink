@@ -36,3 +36,17 @@ try{
         next(error)
     }
 }
+
+
+
+// const GetdonarProfile=async(req:Request,res:Response,next:NextFunction)=>{
+//    const userid=req.User?.id;
+
+//    if(!userid){
+//     throw new AppError("User id or Token is missing",400);
+//    }
+
+//    const donordata=await 
+// }
+
+// export default GetdonarProfile;

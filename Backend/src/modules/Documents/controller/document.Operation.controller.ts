@@ -4,6 +4,7 @@ import DocumenFetchService, { SetDocumenteVerificationService } from "../service
 import { documentVerify } from "../Validate.js";
 
 const DocumenteFetchController=async(req:Request,res:Response,next:NextFunction)=>{
+
   const userId=req.User?.id;
 
   try{
@@ -33,14 +34,16 @@ export default DocumenteFetchController;
 
 
 export const SetDocumenteVerificationController=async(req:Request,res:Response,next:NextFunction)=>{
+
   const documentid=req.params.id;
 
-  const body=req.User?.id;
+  const body=req.body;
   
   const result=documentVerify.safeParse(body);
 
   if(!result.data || typeof documentid!="string"){
     throw new AppError("invalid inputs",400);
+ 
   }
 
   try{
@@ -53,6 +56,7 @@ export const SetDocumenteVerificationController=async(req:Request,res:Response,n
         });
 
     }catch(error){
+        console.log(error)
 
         next(error);
     

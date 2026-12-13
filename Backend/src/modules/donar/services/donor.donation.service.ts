@@ -24,6 +24,9 @@ export const GetDonationsService=async(id:string,filter:filterdata)=>{
                 where:WhereCondition,
                 orderBy:{
                     createdAt:filter.sort==="old" ? "asc":"desc"
+                },
+                include:{
+                    donationitems:true
                 }
             },
             _count:{

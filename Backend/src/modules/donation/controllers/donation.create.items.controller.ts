@@ -9,6 +9,7 @@ const CreateDonationitems=async(req:Request,res:Response,next:NextFunction)=>{
   try{
 
        if(!result.success){
+        console.log(result.error.issues)
           throw new AppError("invalid inputs",400);
        }
   

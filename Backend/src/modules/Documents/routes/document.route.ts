@@ -6,8 +6,8 @@ import UpdateDocuementController from "../controller/document.update.controllet.
 const route=Router();
 
 route.post("/store/user",DocumentStoreController);
-route.get("/get/document/me",DocumenteFetchController);
 route.post("/verify/document/:id",SetDocumenteVerificationController)
-route.patch("/update/document/:id",UpdateDocuementController)
+route.patch("/update/document/:id",UpdateDocuementController);
+route.get("/fetch-documents",DocumenteFetchController)
 
 export default route;

@@ -16,9 +16,7 @@ export const donorCreateObject=z.object({
   pincode:z.string(),
   longitude:z.string(),
   latitude:z.string(),
-  userId :z.string() 
-
 });
 
 
-export const donorUpdateObject=donorCreateObject.omit({ userId: true }).partial();
+export const donorUpdateObject=donorCreateObject.partial();

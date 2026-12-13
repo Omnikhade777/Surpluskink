@@ -3,20 +3,23 @@ import AppError from "../../utils.js";
 import CreateProfileService from "../services/donor.create.profile.service.js";
 import { donorCreateObject } from "../Validate.donor.js";
 
+
+
 const CreateProfile=async(req:Request,res:Response,next:NextFunction)=>{
 
 try{
  
     const body=req.body;
+    const userId=req.User?.id;
     const result=donorCreateObject.safeParse(body);
     
-    if(!result.success){
+    if(!result.success || !userId){
       throw new AppError("invalid inputs",400);
     }
      
     
 
-    const donor=await CreateProfileService(result.data);
+    const donor=await CreateProfileService(result.data,userId);
 
 
     if(!donor){

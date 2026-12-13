@@ -4,7 +4,7 @@ import type { donorCreateObject } from "../Validate.donor.js";
 
 type DonorInfo=z.infer<typeof donorCreateObject>;
 
-const CreateProfileService=async(data:DonorInfo)=>{
+const CreateProfileService=async(data:DonorInfo,userId:string)=>{
 
        const Donor=await prisma.donar.create({
             data:{
@@ -12,6 +12,7 @@ const CreateProfileService=async(data:DonorInfo)=>{
                 description:data.description ?? null,
                 preferredNoticeMinutes:data.preferredNoticeMinutes ?? null,
                 averageDonationUnit:data.averageDonationUnit ?? null ,
+                userId:userId
             }
         });
 

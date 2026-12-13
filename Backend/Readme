@@ -33,3 +33,11 @@ http://localhost:3000/api/v1/delete-donation-items
 
 
 
+claim
+
+voluenter crud operation 
+make claims
+get all claims for donar
+approve claim and reject all 
+store successfull claim 
+handle the reace condition 

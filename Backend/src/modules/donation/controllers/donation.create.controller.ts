@@ -11,6 +11,7 @@ const CreatDonationController=async(req:Request,res:Response,next:NextFunction)=
      const result=donationObject.safeParse(body);
 
      if(!result.success || typeof userId !== "string"){
+             console.log(result.error?.issues)
         throw new AppError("invalid data",400);
      }
      
