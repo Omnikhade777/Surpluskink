@@ -9,6 +9,8 @@ import { AuthenticateUser } from "./modules/middlewares/authentication_middlewar
 import donationrouter from "./modules/donation/routes/donation.route.js"
 import ngorouter from "./modules/ngo/routes/ngo.routes.js"
 import Documentrouter from "./modules/Documents/routes/document.route.js"
+import Volunentersrouter from "./modules/Volunenters/routes/Volunenters.route.js"
+
 const app=express();
 
 app.use(express.json());
@@ -27,6 +29,7 @@ app.use("/api/v1/donor",donorrouter);
 app.use("/api/v1/donation",donationrouter);
 app.use("/api/v1/ngo",ngorouter);
 app.use("/api/v1/documents",Documentrouter)
+app.use("/api/v1/Volunenters",Volunentersrouter)
 app.use(ErrorMiddleware);
 
 export default app;

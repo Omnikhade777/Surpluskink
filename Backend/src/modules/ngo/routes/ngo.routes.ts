@@ -21,6 +21,7 @@ router.get("/get-all-near/donations-to-ngo",GetNearDonations);
 router.patch("/data-ngo/update",UpdateNgoProfile);
 router.post("/claim/donation/:id",ClaimDonationController)
 router.patch("/claim/cancel/:claimid/:donationId",ClaimCancelDonationController);
-router.get("/get-all/claims",GetMyAllClaims)
-//finding near donation should be done on ngo route and filtering as well 
+router.get("/get-all/claims",GetMyAllClaims);
+
+
 export default router;

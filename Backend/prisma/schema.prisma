@@ -185,7 +185,7 @@ model Claim {
   messageForDonar String?
   responseMessage String?
   DONOR_ACTION_REQUIRE Boolean?    @default(false)
-  cancellationReason String?       
+  cancellationReason String?       //add enum to it : { TRANSPORTATION_UNAVAILABLE: "TRANSPORTATION_UNAVAILABLE", INSUFFICIENT_MANPOWER: "INSUFFICIENT_MANPOWER", TIME_CONSTRAINT: "TIME_CONSTRAINT", STORAGE_UNAVAILABLE: "STORAGE_UNAVAILABLE", REQUIREMENT_MISMATCH: "REQUIREMENT_MISMATCH", EMERGENCY: "EMERGENCY", OTHER: "OTHER" }
   cancelledAt        DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt

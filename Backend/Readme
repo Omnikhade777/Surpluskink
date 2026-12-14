@@ -41,3 +41,8 @@ get all claims for donar
 approve claim and reject all 
 store successfull claim 
 handle the reace condition 
+
+
+edgecase
+
+1]What if the donor tries to approve the claim while cancellation is happening?
