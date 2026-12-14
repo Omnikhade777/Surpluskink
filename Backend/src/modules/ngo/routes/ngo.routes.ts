@@ -7,6 +7,8 @@ import NgoGetDataController from "../controller/ngo.get.ngoprofiledata.controlle
 import DeleteNgoProfileController from "../controller/ngo.delete.profile.controller.js";
 import UpdateNgoProfile from "../controller/ngo.update.controller.js";
 import ClaimDonationController from "../controller/ngo.claim.donation.controller.js";
+import ClaimCancelDonationController from "../controller/ngo.claim.cancelled.controller.js";
+import GetMyAllClaims from "../controller/ngo.myclaim.controller.js";
 
 const router=Router();
 
@@ -18,5 +20,7 @@ router.delete("/delete/profile/me",DeleteNgoProfileController);
 router.get("/get-all-near/donations-to-ngo",GetNearDonations);
 router.patch("/data-ngo/update",UpdateNgoProfile);
 router.post("/claim/donation/:id",ClaimDonationController)
+router.patch("/claim/cancel/:claimid/:donationId",ClaimCancelDonationController);
+router.get("/get-all/claims",GetMyAllClaims)
 //finding near donation should be done on ngo route and filtering as well 
 export default router;

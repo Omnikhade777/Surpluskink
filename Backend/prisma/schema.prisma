@@ -184,15 +184,19 @@ model Claim {
   respondedAt     DateTime?
   messageForDonar String?
   responseMessage String?
+  DONOR_ACTION_REQUIRE Boolean?    @default(false)
+  cancellationReason String?       
+  cancelledAt        DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
-  ngoId           String           @db.Uuid
-  donationId      String           @db.Uuid
+  ngoId           String           @db.Uuid //it should not be null
+  donationId      String           @db.Uuid //it should not be null
   donation        Donation         @relation(fields: [donationId], references: [id])
   ngoOrganization NgoOrganizations @relation(fields: [ngoId], references: [id])
   pickup          PickUps?
 
   @@unique([ngoId, donationId])
+  @@index([DONOR_ACTION_REQUIRE])
   @@index([status, ngoId])
   @@index([status, donationId])
 }
@@ -329,6 +333,7 @@ enum ClaimeStatus {
   APPROVED
   REJECTED
   CANCELLED
+  
 }
 
 enum PickupStatus {

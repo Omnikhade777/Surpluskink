@@ -2,7 +2,6 @@ import type { Request,Response,NextFunction } from "express";
 import AppError from "../../utils.js";
 import ClaimDonationService from "../service/ngo.claim.donation.service.js";
 import { claimObject } from "../validate.ngo.js";
-import { success } from "zod";
 
 const ClaimDonationController=async(req:Request,res:Response,next:NextFunction)=>{
    

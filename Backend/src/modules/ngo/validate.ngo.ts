@@ -29,6 +29,6 @@ export const ngoObject = z.object({
 export const updatengoObject=ngoObject.partial();
 
 export const claimObject=z.object({
-  messageForDonar:z.string().optional(),
-
+   messageForDonar:z.string().optional(),
+   cancellationReason :z.string()
 })
