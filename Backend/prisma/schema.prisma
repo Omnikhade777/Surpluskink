@@ -184,9 +184,13 @@ model Claim {
   respondedAt     DateTime?
   messageForDonar String?
   responseMessage String?
+  approvalExpiresAt  DateTime?
+  approvedAt         DateTime?
   DONOR_ACTION_REQUIRE Boolean?    @default(false)
   cancellationReason String?       //add enum to it : { TRANSPORTATION_UNAVAILABLE: "TRANSPORTATION_UNAVAILABLE", INSUFFICIENT_MANPOWER: "INSUFFICIENT_MANPOWER", TIME_CONSTRAINT: "TIME_CONSTRAINT", STORAGE_UNAVAILABLE: "STORAGE_UNAVAILABLE", REQUIREMENT_MISMATCH: "REQUIREMENT_MISMATCH", EMERGENCY: "EMERGENCY", OTHER: "OTHER" }
   cancelledAt        DateTime?
+  estimatedDistance  Float?
+  estimatedTime      Int?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   ngoId           String           @db.Uuid //it should not be null

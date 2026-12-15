@@ -62,22 +62,22 @@ const GetNearDonationsService=async(userid:string)=>{
             //     some:{},  ------->{ here in estimatedMeal and estimatedMealUnit there is some error }
             //     lte:ngodata.availableMealCapacity
             // },
-        //     estimatedMealUnit:ngodata.availableCapacityUnite,
-            donationitems:{
-               some:{},
-                every:{
-                    dietaryTags:{
-                        in:ngodata.acceptedDietaryTags
-                    }
-                }
-            },
-            availableFrom:{
-                lte:ngodata.pickupAvailableUntile
+        // //     estimatedMealUnit:ngodata.availableCapacityUnite,
+        //     donationitems:{
+        //        some:{},
+        //         every:{
+        //             dietaryTags:{
+        //                 in:ngodata.acceptedDietaryTags
+        //             }
+        //         }
+        //     },
+        //     availableFrom:{
+        //         lte:ngodata.pickupAvailableUntile
 
-            },
-            availableTill:{
-                gte:ngodata.pickupAvailableFrom
-            },
+        //     },
+        //     availableTill:{
+        //         gte:ngodata.pickupAvailableFrom
+        //     },
 
             // expiryDeadLine:{
             //         gt:now,  //Is three hours enough for the NGO to claim, assign a volunteer, pick up and deliver the donation?

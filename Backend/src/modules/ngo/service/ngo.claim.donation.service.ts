@@ -6,7 +6,7 @@ import type {z} from "zod";
 
 type claimdataobject=z.infer<typeof claimObject>
 
-const ClaimDonationService=async(donationId:string,userid:string,data:claimdataobject)=>{
+const ClaimDonationService=async(donationId:string,userid:string,data:claimdataobject,distance:number,time:number)=>{
      
     const ngodata=await prisma.ngoOrganizations.findUnique({
         where:{
@@ -41,12 +41,27 @@ const ClaimDonationService=async(donationId:string,userid:string,data:claimdatao
         throw new AppError("donation is not available",400);
     }
 
+    const isclaimexist=await tex.claim.findUnique({
+        where:{
+            ngoId_donationId: {
+            ngoId: ngodata.id,
+            donationId:donationdata.id
+       }
+        }
+    });
+
+    if(isclaimexist){
+        throw new AppError("claim for this donation already exist",400)
+    }
+     
     const claimdata=await tex.claim.create({
         data:{
             ...data,
             ngoId:ngodata.id,
             donationId:donationdata.id,
-            messageForDonar:data.messageForDonar ?? null
+            messageForDonar:data.messageForDonar ?? null,
+            estimatedDistance:distance,
+            estimatedTime:time
         }
     });
 

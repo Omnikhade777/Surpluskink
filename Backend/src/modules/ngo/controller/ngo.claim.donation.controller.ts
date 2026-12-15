@@ -8,6 +8,8 @@ const ClaimDonationController=async(req:Request,res:Response,next:NextFunction)=
     const donationid=req.params.id;
     const userid=req.User?.id;
     const body=req.body;
+    const distance=req.query.distance;
+    const time=req.query.time;
     const result=claimObject.safeParse(body);
 
     try{
@@ -19,8 +21,20 @@ const ClaimDonationController=async(req:Request,res:Response,next:NextFunction)=
     if(typeof donationid!="string" || !userid){
         throw new AppError("invalid donationId or donationId is missing",400)
     }
+    
+    if (typeof distance !== "string" || typeof time !== "string") {
+        throw new AppError("Invalid query parameters", 400);
+       }
 
-    const Isclaimed=await ClaimDonationService(donationid,userid,result.data);
+    const distanceValue = Number(distance);
+    const timeValue = Number(time);
+
+    if (!Number.isFinite(distanceValue) ||!Number.isFinite(timeValue)) {
+       throw new AppError("Invalid distance or time", 400);
+     }
+
+
+    const Isclaimed=await ClaimDonationService(donationid,userid,result.data,distanceValue,timeValue);
 
     return res.status(201).json({
         success:true,
@@ -29,6 +43,7 @@ const ClaimDonationController=async(req:Request,res:Response,next:NextFunction)=
     })
    
  }catch(error){
+    console.log(error)
     next(error);
  }
 
