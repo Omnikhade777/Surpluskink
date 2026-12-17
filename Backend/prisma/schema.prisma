@@ -95,7 +95,7 @@ model Volunenters {
   id                   String            @id @default(uuid()) @db.Uuid
   emergencyContact     String?           @unique
   emergencyContactName String?
-  vehicleType          Vehicles          @default(BIKE)
+  vehicleType          Vehicles          @default(TWO_WHEELER)
   vehicleNumber        String            @unique
   isVerified           Boolean           @default(false)
   maxCapacity          Int
@@ -184,6 +184,7 @@ model Claim {
   respondedAt     DateTime?
   messageForDonar String?
   responseMessage String?
+  requireVehicle  Vehicles       @default(TWO_WHEELER)
   approvalExpiresAt  DateTime?
   approvedAt         DateTime?
   DONOR_ACTION_REQUIRE Boolean?    @default(false)
@@ -208,20 +209,20 @@ model Claim {
 model PickUps {
   id                  String            @id @default(uuid()) @db.Uuid
   status              PickupStatus      @default(WAITING_FOR_VOLUNTEER)
-  pickUpOtpHash       String
-  pickUpVerifiedAt    DateTime
-  deliveryOtpHash     String
-  deliveryVerifiedAt  DateTime
-  pickUpDeadline      DateTime
-  deliveryDeadline    DateTime
-  pickUpAt            DateTime
-  deliveredAt         DateTime
+  pickUpOtpHash       String?
+  pickUpVerifiedAt    DateTime?
+  deliveryOtpHash     String?
+  deliveryVerifiedAt  DateTime?
+  pickUpDeadline      DateTime?
+  deliveryDeadline    DateTime?
+  pickUpAt            DateTime?
+  deliveredAt         DateTime?
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
   claimId             String            @unique @db.Uuid
-  volunteerAssignedId String            @db.Uuid
+  volunteerAssignedId String?           @db.Uuid
   claim               Claim             @relation(fields: [claimId], references: [id])
-  volunenters         Volunenters       @relation(fields: [volunteerAssignedId], references: [id])
+  volunenters         Volunenters?       @relation(fields: [volunteerAssignedId], references: [id])
   volunteerOffers     VolunenterOffer[]
 
   @@index([volunteerAssignedId])
@@ -313,10 +314,9 @@ enum QuantityUnit {
 
 enum Vehicles {
   WALKING
-  BICYCLE
-  BIKE
-  CAR
-  VAN
+  TWO_WHEELER
+  THREE_WHEELER
+  FOUR_WHEELER
   TRUCK
   ANY
 }

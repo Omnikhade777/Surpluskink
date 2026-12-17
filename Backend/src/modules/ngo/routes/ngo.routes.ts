@@ -9,6 +9,7 @@ import UpdateNgoProfile from "../controller/ngo.update.controller.js";
 import ClaimDonationController from "../controller/ngo.claim.donation.controller.js";
 import ClaimCancelDonationController from "../controller/ngo.claim.cancelled.controller.js";
 import GetMyAllClaims from "../controller/ngo.myclaim.controller.js";
+import GetNearByVolunentercontroller from "../controller/ngo.volunenter.get.controller.js";
 
 const router=Router();
 
@@ -22,6 +23,8 @@ router.patch("/data-ngo/update",UpdateNgoProfile);
 router.post("/claim/donation/:id",ClaimDonationController)
 router.patch("/claim/cancel/:claimid/:donationId",ClaimCancelDonationController);
 router.get("/get-all/claims",GetMyAllClaims);
+router.get("/get/volunenters/pickup-claim/:claimId",GetNearByVolunentercontroller)
+
 
 
 export default router;

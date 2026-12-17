@@ -1,5 +1,5 @@
 import {z} from "zod";
-import { AvaibilityStatus, DietaryTags, QuantityUnit } from "../../../generated/prisma/enums.js";
+import { AvaibilityStatus, DietaryTags, QuantityUnit, Vehicles } from "../../../generated/prisma/enums.js";
 
 export const ngoObject = z.object({
 
@@ -35,4 +35,9 @@ export const claimObject=z.object({
 export const claimCanceledObject=z.object({
    messageForDonar:z.string().optional(),
    cancellationReason :z.string()
+})
+
+
+export const requireVehicleObject=z.object({
+   requireVehicle:z.nativeEnum(Vehicles)
 })

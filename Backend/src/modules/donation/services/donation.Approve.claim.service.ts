@@ -1,8 +1,12 @@
-import { AvaibilityStatus, ClaimeStatus, DonationStatus } from "../../../../generated/prisma/enums.js";
+import { AvaibilityStatus, ClaimeStatus, DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
 import AppError from "../../utils.js";
+import type { ResponseForNgo } from "../validate.donation.js";
+import type {z} from "zod"
 
-const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string)=>{
+type responsedata=z.infer<typeof ResponseForNgo>
+
+const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,response:responsedata)=>{
       
     const donationdata=await prisma.donation.findUnique({
         where:{
@@ -14,7 +18,7 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string)=>
         throw new AppError("Donation Record is missing",400);
     }
 
-    if(donationdata.status==DonationStatus.RESERVED){
+    if(donationdata.status!=DonationStatus.AVAILABLE){
         throw new AppError("This donation is already reserved",400);
     }
     
@@ -28,14 +32,23 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string)=>
         throw new AppError("Ngo record is missing",400);
     }
 
-    if(ngodata.status==AvaibilityStatus.CLOSED || 
-       ngodata.status==AvaibilityStatus.INACTIVE||
-       ngodata.status==AvaibilityStatus.SUSPENDED
-    ){
+    if(ngodata.status!==AvaibilityStatus.ACTIVE){
         throw new AppError("Ngo is not Active",400)
     }
 
-    if(donationdata.status==DonationStatus.AVAILABLE){
+        const claimdata=await prisma.claim.findUnique({
+            where:{
+                id:claimId
+            }
+        });
+
+       if(!claimId){
+         throw new AppError("claim is invalid",400);
+       }
+
+       if(claimdata?.status!=ClaimeStatus.PENDING){
+          throw new AppError("claim is already in proccess !",400)
+       }
 
         const approveclaimoperation=await prisma.$transaction(async(tx)=>{
 
@@ -49,29 +62,52 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string)=>
                 },
                 data:{
                        status:ClaimeStatus.APPROVED,
-                       approvalExpiresAt:"provide the body",
+                       approvalExpiresAt:response.approvalExpiresAt,
                        approvedAt:new Date(),
-                       //add response at or response message
-                     }
-             });
+                       responseMessage:response.responseMessage ?? "Please collect the donation within the assigned time.",
+                       respondedAt : new Date(),
+                       donation:{
+                        update:{
+                            droppingAdd:ngodata.address
+                        }
+                       }
+                     },
+                     
+             }); 
+
              
-                  await tx.donation.update({
+             await prisma.pickUps.create({
+              data:{
+                claimId:claimId,
+                status:PickupStatus.WAITING_FOR_VOLUNTEER
+              }
+             });
+
+            
+         const IsDonationUpdated=await tx.donation.updateMany({
                     where:{
-                        id:approveclaim.donationId
+                        id:approveclaim.donationId,
+                        status:DonationStatus.AVAILABLE
                     },
+
                     data:{
                         status:DonationStatus.RESERVED
-                    }
+                     }
                 });
 
-           
+                
+            if(IsDonationUpdated.count==0){
+               throw new AppError("Donation is already reserved !",409)
+            }
+
+
         });
+
+
        
-        return approveclaimoperation;
+    return approveclaimoperation;
       
-
-    }
-
 }
+
 
 export default ApproveClaimService;

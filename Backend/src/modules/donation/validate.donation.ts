@@ -37,3 +37,8 @@ export const donationItems=z.object({
 });
 
 export const updatedonationitemObject=donationItems.omit({donationId:true}).partial();
+
+export const ResponseForNgo=z.object({
+ responseMessage:z.string().optional(),
+ approvalExpiresAt:z.string().datetime()
+})
