@@ -7,11 +7,11 @@ import { success } from "zod";
 const GetNearByVolunentercontroller=async(req:Request,res:Response,next:NextFunction)=>{
 
   const claimId=req.params.claimId;
-  const result=requireVehicleObject.safeParse(req.body);
+  // const result=requireVehicleObject.safeParse(req.body);
 
-  if(!result.success){
-    throw new AppError("invalid vehicle selection",400);
-  }
+  // if(!result.success){
+  //   throw new AppError("invalid vehicle selection",400);
+  // }
 
   if(!claimId || typeof claimId !== "string"){
     throw new AppError("invalid claimId",400);
@@ -19,7 +19,7 @@ const GetNearByVolunentercontroller=async(req:Request,res:Response,next:NextFunc
 
   try{
 
-  const getvolunenters=await GetNearByVolunenterService(claimId,result.data);
+  const getvolunenters=await GetNearByVolunenterService(claimId);
    
   return res.status(200).json({
     success:true,

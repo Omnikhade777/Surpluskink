@@ -4,6 +4,8 @@ import { AuthorizedUser } from "../../middlewares/authorization_middleware.js";
 import DeleteVolunenterRecord from "../controller/Volunenter.delete.controller.js";
 import FetchProfileInfo from "../controller/Volunenter.fetchprofile.controller.js";
 import UpdateProfileVolunenter from "../controller/Volunenter.Update.controller.js";
+import RequestOperationsController from "../controller/volunenter.RequestOperation.controller.js";
+import GetAllRequstForPickupControllers from "../controller/Volunenter.getallRequestController.js";
 
 const router=Router();
 
@@ -11,7 +13,9 @@ router.use(AuthorizedUser);
 router.post("/creare/profile",VolunentersController);
 router.delete("/delete/profile",DeleteVolunenterRecord);
 router.get("/get-my/profile",FetchProfileInfo)
-router.patch("/update/profile",UpdateProfileVolunenter)
+router.patch("/update/profile",UpdateProfileVolunenter);
+router.get("/all/Pickup/Requests",GetAllRequstForPickupControllers);
+router.patch("/request/operation",RequestOperationsController);
 
 export default router;
 

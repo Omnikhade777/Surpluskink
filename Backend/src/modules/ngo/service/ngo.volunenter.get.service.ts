@@ -4,22 +4,22 @@ import prisma from "../../../db.js";
 import AppError from "../../utils.js";
 import type { requireVehicleObject } from "../validate.ngo.js";
 
-type vehicletype=z.infer<typeof requireVehicleObject>
+// type vehicletype=z.infer<typeof requireVehicleObject>
 
-const GetNearByVolunenterService=async(claimId:string,vehicle:vehicletype)=>{
+const GetNearByVolunenterService=async(claimId:string)=>{
 
-    const Isvehicleset=await prisma.claim.update({
-        where:{
-            id:claimId
-        },
-        data:{
-            requireVehicle:vehicle.requireVehicle
-        }
-    });
+    // const Isvehicleset=await prisma.claim.update({
+    //     where:{
+    //         id:claimId
+    //     },
+    //     data:{
+    //         requireVehicle:vehicle.requireVehicle
+    //     }
+    // });
 
-    if(!Isvehicleset){
-       throw new AppError("vehicle type is not assigned",400)
-    }
+    // if(!Isvehicleset){
+    //    throw new AppError("vehicle type is not assigned",400)
+    // }
    
      const claimdata=await prisma.claim.findUnique({
         where:{
@@ -53,22 +53,22 @@ const GetNearByVolunenterService=async(claimId:string,vehicle:vehicletype)=>{
         
         where:{
             isVerified:true,
-            serviceArea:claimdata.donation.droppingAdd,
+            // serviceArea:claimdata.donation.droppingAdd,
             currentStatus:AvaibilityStatus.ACTIVE,
-            currentLocation:claimdata.donation.pickUpAddr,
-            maxCapacity:{
-                gte:claimdata.donation.estimatedMeal
-            },
-            maxCapacityUnite:{
-                equals:claimdata.donation.estimatedMealUnit
-            },
-            availableFrom:{
-                lte:claimdata.donation.availableTill
-            },
-            availableTill:{
-                gt:claimdata.donation.availableFrom
-            },
-            vehicleType:claimdata.requireVehicle
+            // currentLocation:claimdata.donation.pickUpAddr,
+            // maxCapacity:{
+            //     gte:claimdata.donation.estimatedMeal
+            // },
+            // maxCapacityUnite:{
+            //     equals:claimdata.donation.estimatedMealUnit
+            // },
+            // availableFrom:{
+            //     lte:claimdata.donation.availableTill
+            // },
+            // availableTill:{
+            //     gt:claimdata.donation.availableFrom
+            // },
+            // vehicleType:claimdata.requireVehicle
 
             //also match the time the estimated time that take to pickup the dilivery,drop the dilivery means the total time should mathc or should be less that expiry
         }

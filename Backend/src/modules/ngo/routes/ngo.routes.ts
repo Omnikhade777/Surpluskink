@@ -10,20 +10,22 @@ import ClaimDonationController from "../controller/ngo.claim.donation.controller
 import ClaimCancelDonationController from "../controller/ngo.claim.cancelled.controller.js";
 import GetMyAllClaims from "../controller/ngo.myclaim.controller.js";
 import GetNearByVolunentercontroller from "../controller/ngo.volunenter.get.controller.js";
+import RequestVolunenterController from "../controller/ngo.requestVolunenter.controller.js";
 
 const router=Router();
 
-router.use(AuthorizedUser);
-router.use(AllowRoles("NGO"))
+// router.use(AuthorizedUser);
+// router.use(AllowRoles("NGO"))
 router.post("/create",CreateNgoController);
 router.get("/profile/me",NgoGetDataController);
 router.delete("/delete/profile/me",DeleteNgoProfileController);
-router.get("/get-all-near/donations-to-ngo",GetNearDonations);
+router.get("/get-all-near/donations-to-ngo",GetNearDonations); //0.94 //2
 router.patch("/data-ngo/update",UpdateNgoProfile);
 router.post("/claim/donation/:id",ClaimDonationController)
 router.patch("/claim/cancel/:claimid/:donationId",ClaimCancelDonationController);
 router.get("/get-all/claims",GetMyAllClaims);
 router.get("/get/volunenters/pickup-claim/:claimId",GetNearByVolunentercontroller)
+router.post("/request/volunenter/:claimID",RequestVolunenterController)
 
 
 

@@ -2,6 +2,7 @@ import prisma from "../../../db.js";
 import AppError from "../../utils.js";
 import { donationObject } from "../validate.donation.js";
 import type {z} from "zod"
+
 type donation=z.infer<typeof donationObject>;
 
 const CreateDonationService=async(donationdata:donation,userid:string)=>{

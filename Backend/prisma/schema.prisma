@@ -235,7 +235,7 @@ model VolunenterOffer {
   volunteer_id String               @db.Uuid
   status       VolunteerOfferStatus @default(PENDING)
   offeredAt    DateTime             @default(now())
-  respondedAt  DateTime             @default(now())
+  respondedAt  DateTime?            
   createdAt    DateTime             @default(now())
   updatedAt    DateTime             @default(now())
   pickups      PickUps              @relation(fields: [pickupId], references: [id], onDelete: Cascade)

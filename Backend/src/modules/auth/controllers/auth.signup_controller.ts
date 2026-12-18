@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { SignUpObjct } from "../auth.validate.js";
 import SignupService from "../services/auth.signup_service.js";
-import AppError, { createtoken } from "../../utils.js";
+import { createtoken } from "../../utils.js";
 
 
 

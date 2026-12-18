@@ -13,8 +13,9 @@ const ClaimDonationController=async(req:Request,res:Response,next:NextFunction)=
     const result=claimObject.safeParse(body);
 
     try{
-
+    
     if(!result.success){
+        console.log(result.error.issues)
         throw new AppError("invalid inputs",400);
     }
 
