@@ -11,6 +11,7 @@ import ClaimCancelDonationController from "../controller/ngo.claim.cancelled.con
 import GetMyAllClaims from "../controller/ngo.myclaim.controller.js";
 import GetNearByVolunentercontroller from "../controller/ngo.volunenter.get.controller.js";
 import RequestVolunenterController from "../controller/ngo.requestVolunenter.controller.js";
+import GetDeliveryOtpController from "../controller/ngo.GetDeliveryOtp.controller.js";
 
 const router=Router();
 
@@ -25,7 +26,10 @@ router.post("/claim/donation/:id",ClaimDonationController)
 router.patch("/claim/cancel/:claimid/:donationId",ClaimCancelDonationController);
 router.get("/get-all/claims",GetMyAllClaims);
 router.get("/get/volunenters/pickup-claim/:claimId",GetNearByVolunentercontroller)
-router.post("/request/volunenter/:claimID",RequestVolunenterController)
+router.post("/request/volunenter/:claimID",RequestVolunenterController);
+router.get("/get/delivery-Otp/:claimId",GetDeliveryOtpController);
+
+
 
 
 
