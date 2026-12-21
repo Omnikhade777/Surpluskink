@@ -1,14 +1,15 @@
 import type { Request,Response } from "express";
 import AppError from "../../utils.js";
 import { VerifyPickUpOtpService } from "../services/Volunenter.VerifyPickUpOtp.service.js";
-import { pickupOtpObject } from "../Validate.Volunenters.js";
+import { OtpObject } from "../Validate.Volunenters.js";
+
 
 
 const VerifyPickUpOtpController=async(req:Request,res:Response)=>{
    
     const pickupId=req.params.pickupId;
     const volunenteerId=req.User?.id;
-    const result=pickupOtpObject.safeParse(req.body);
+    const result=OtpObject.safeParse(req.body);
 
     if(!result.success){
       

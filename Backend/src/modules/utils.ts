@@ -41,6 +41,7 @@ export async function generateOtp(){
 }
 
 
+
 export function calculateDistance(lat1: number,lon1: number,lat2: number,lon2: number):number{
   const R = 6371;
 
@@ -64,7 +65,10 @@ export function calculateDistance(lat1: number,lon1: number,lat2: number,lon2: n
 }
 
 
+
 export function CalculateTimeBasedOnDistance(distance:number):number{
     const time=(distance/30) //can change the speed 
     return Math.ceil(time*60);
 }
+
+

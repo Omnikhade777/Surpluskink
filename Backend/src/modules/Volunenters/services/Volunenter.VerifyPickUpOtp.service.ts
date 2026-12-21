@@ -1,11 +1,11 @@
 import prisma from "../../../db.js";
-import type { pickupOtpObject } from "../Validate.Volunenters.js"
 import type {z} from "zod";
 import bcrypt from  "bcrypt";
 import AppError, { generateOtp } from "../../utils.js";
 import { DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
+import type { OtpObject } from "../Validate.Volunenters.js";
 
-type otp=z.infer<typeof pickupOtpObject>
+type otp=z.infer<typeof OtpObject>
 
 export const VerifyPickUpOtpService=async(pickupId:string,volunenteerId:string,otp:otp)=>{
 
@@ -23,7 +23,7 @@ export const VerifyPickUpOtpService=async(pickupId:string,volunenteerId:string,o
         throw new AppError("PickUp is expired, No matching record for this pickup ID",404);
     }
 
-    const isverified=await bcrypt.compare(otp.PickupOtp,pickupdata.pickUpOtpHash);
+    const isverified=await bcrypt.compare(otp.Otp,pickupdata.pickUpOtpHash);
 
     if(!isverified){
 

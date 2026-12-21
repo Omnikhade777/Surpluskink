@@ -7,6 +7,7 @@ import UpdateProfileVolunenter from "../controller/Volunenter.Update.controller.
 import RequestOperationsController from "../controller/volunenter.RequestOperation.controller.js";
 import GetAllRequstForPickupControllers from "../controller/Volunenter.getallRequestController.js";
 import VerifyPickUpOtpController from "../controller/Volunenter.VerifyPickUpOtp.controller.js";
+import VerifyDeliveryOtpController from "../controller/Volunenter.VerifyDeliveryOtp.controller.js";
 
 const router=Router();
 
@@ -17,7 +18,8 @@ router.get("/get-my/profile",FetchProfileInfo)
 router.patch("/update/profile",UpdateProfileVolunenter);
 router.get("/all/Pickup/Requests",GetAllRequstForPickupControllers);
 router.patch("/request/operation",RequestOperationsController);
-router.get("/verify/pickupOtp/:pickupId",VerifyPickUpOtpController)
+router.get("/verify/pickupOtp/:pickupId",VerifyPickUpOtpController);
+router.get("/verify/deliveryOtp/:pickupId",VerifyDeliveryOtpController)
 
 export default router;
 
