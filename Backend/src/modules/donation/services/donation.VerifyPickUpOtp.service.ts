@@ -1,7 +1,7 @@
 import { DonationStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
 import AppError from "../../utils.js";
-import bcrypt from "bcrypt";
+
 
 const   GetPickUpOtpService=async(donationId:string)=>{
 

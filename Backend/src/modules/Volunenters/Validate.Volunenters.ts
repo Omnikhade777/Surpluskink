@@ -19,3 +19,7 @@ export const VolunentersObject=z.object({
 });
 
 export const UpdateVolunenterObject=VolunentersObject.partial();
+
+export const pickupOtpObject=z.object({
+  PickupOtp:z.string().min(6).max(6)
+})
