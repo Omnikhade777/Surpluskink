@@ -1,7 +1,6 @@
 import type { Request,Response} from "express";
 import AppError from "../../utils.js";
 import RequestOperationsService from "../services/volunenter.RequestOperation.service.js";
-import { success } from "zod";
 
 const RequestOperationsController=async(req:Request,res:Response)=>{
    
@@ -33,7 +32,7 @@ const RequestOperationsController=async(req:Request,res:Response)=>{
         success:true,
         message:"operation done successfully",
         data:Data
-    })
+    });
 
 }
 

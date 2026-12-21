@@ -1,7 +1,13 @@
 
 import { PickupStatus, VolunteerOfferStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError from "../../utils.js";
+import AppError, { generateOtp } from "../../utils.js";
+import bcrypt from "bcrypt"
+//improvement and topic to learn (concurrency);
+
+//Imagine Volunteer A and Volunteer B both click Accept at almost exactly the same time.
+//You must ensure that only one volunteer gets assigned.
+//Use a database transaction and a conditional update (updateMany with the condition that the pickup is still unassigned) to prevent double assignment.
 
 
 const RequestOperationsService=async(status:number,userid:string,requestId:string)=>{
@@ -27,15 +33,15 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
     }
   });
 
-  if(!volunenterOfferdata){
-    throw new AppError("Request record is missing or Volunteer offer not found",404)
-  }
+   if(!volunenterOfferdata){
+     throw new AppError("Request record is missing or Volunteer offer not found",404)
+   }
 
    if(volunenterOfferdata?.pickups.status !== PickupStatus.WAITING_FOR_VOLUNTEER){
      throw new AppError("volunteer is already assigned for this pickup",400);
    }
    
-   const IsRequestOperationDone= await prisma.$transaction(async(tx)=>{
+  const IsRequestOperationDone= await prisma.$transaction(async(tx)=>{
           
       if(status==0){
         
@@ -71,6 +77,8 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
              status:VolunteerOfferStatus.ACCEPTED  // keep the status number
         }
        });
+
+
       
        const pickup= await tx.pickUps.updateMany({
                  where:{
@@ -88,6 +96,28 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
         if(pickup.count==0){
             throw new AppError("pickup is already assigned",409)
         }
+         
+      const PickupHashOtp=await generateOtp();
+      const hashotp=await bcrypt.hash(PickupHashOtp,10);
+  
+       await tx.pickUps.update({
+          where:{
+             id:requestId
+          },
+          data:{
+            pickUpOtpHash:hashotp,
+            claim:{
+              update:{
+                 donation:{
+                  update:{
+                    pickUpOtp:PickupHashOtp
+                  }
+                 }
+              }
+            }
+          }
+        });
+
 
         await tx.volunenterOffer.updateMany({
             where:{
@@ -101,7 +131,7 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
 
         
    });
-   
+
 
    return IsRequestOperationDone;
 

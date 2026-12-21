@@ -36,18 +36,12 @@ export function createtoken(data:userdata):string{
 
 export async function generateOtp(){
     const otp= crypto.randomInt(100000,1000000).toString();
+    
     return otp;
 }
 
 
-export 
-
-
-
-
-
-
-function calculateDistance(lat1: number,lon1: number,lat2: number,lon2: number):number{
+export function calculateDistance(lat1: number,lon1: number,lat2: number,lon2: number):number{
   const R = 6371;
 
   const toRadians = (degree: number) => {

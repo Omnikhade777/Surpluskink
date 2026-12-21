@@ -118,6 +118,7 @@ model Volunenters {
 
 model Donation {
   id                String            @id @default(uuid()) @db.Uuid
+  pickUpOtp         String?
   pickUpAddr        String
   droppingAdd       String
   availableFrom     DateTime

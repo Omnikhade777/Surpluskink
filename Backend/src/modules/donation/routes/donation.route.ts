@@ -10,6 +10,7 @@ import DeleteitemsController from "../controllers/donation.delete.items.controll
 import PublishDonationConttroller from "../controllers/donor.donation.publish.controller.js";
 import ClaimRequestForDonation from "../controllers/donation.claimRequest.controller.js";
 import ApproveClaimController from "../controllers/donation.Approve.claim.controller.js";
+import GetPickUpOtpController from "../controllers/donation.VerifypickupOtp.controller.js";
 
 const router=Router();
 
@@ -23,6 +24,7 @@ router.patch("/update/items/:Id",UpdateItemsController);
 router.delete("/delete/items/:Id",DeleteitemsController);
 router.patch("/donor/publish/donation/:donationId",PublishDonationConttroller)
 router.get("/claims/for-donation/:donationId",ClaimRequestForDonation);
-router.patch("/claim/approve/:ngoId/:donationId/:claimId",ApproveClaimController)
+router.patch("/claim/approve/:ngoId/:donationId/:claimId",ApproveClaimController);
+router.get("/pickup/otp/:donationId",GetPickUpOtpController)
 
 export default router;
