@@ -1,34 +1,18 @@
 import type { Request,Response } from "express";
-import AppError from "../../utils.js";
 import { VerifyPickUpOtpService } from "../services/Volunenter.VerifyPickUpOtp.service.js";
-import { OtpObject } from "../Validate.Volunenters.js";
+import { Pre_Check_For_Inputs } from "../Config.js";
 
 
 
 const VerifyPickUpOtpController=async(req:Request,res:Response)=>{
    
-    const pickupId=req.params.pickupId;
-    const volunenteerId=req.User?.id;
-    const result=OtpObject.safeParse(req.body);
+    const pickupId=String(req.params.pickupId);
+    const volunenteerId=String(req.User?.id);
+    const Otp=req.body;
 
-    if(!result.success){
-      
-        throw new AppError("otp must be of 6 digits",400);
-    }
-    const otp=result.data;
+     const IsValid=await Pre_Check_For_Inputs(pickupId,volunenteerId,Otp);
 
-    if(!pickupId || typeof pickupId !== "string"){
-        
-        throw new AppError("pickUp Id is missing",400);
-
-    }
-    
-    if(!volunenteerId || typeof volunenteerId !== "string"){
-
-        throw new AppError("invalid user, Failed to extract the userId from token",400);
-    }
-
-    const data= await VerifyPickUpOtpService(pickupId,volunenteerId,otp);
+    const data= await VerifyPickUpOtpService(IsValid.pickupId,IsValid.volunenteerId,IsValid.otp);
 
     return res.status(200).json({
         success:true,

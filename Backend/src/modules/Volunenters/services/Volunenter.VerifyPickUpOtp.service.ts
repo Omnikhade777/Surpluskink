@@ -1,9 +1,9 @@
 import prisma from "../../../db.js";
 import type {z} from "zod";
-import bcrypt from  "bcrypt";
 import AppError, { generateOtp } from "../../utils.js";
 import { DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
 import type { OtpObject } from "../Validate.Volunenters.js";
+import { FetchPickupData, Hash_otp, VerifyOtp } from "../Config.js";
 
 type otp=z.infer<typeof OtpObject>
 
@@ -11,28 +11,23 @@ export const VerifyPickUpOtpService=async(pickupId:string,volunenteerId:string,o
 
  const pickedUp=await prisma.$transaction(async(tx)=>{
     
-    const pickupdata= await tx.pickUps.findFirst({
-        where:{
-            id:pickupId,
-            volunteerAssignedId:volunenteerId,
-            status:PickupStatus.ASSIGNED
-        }
-    });
+    const pickupdata=await FetchPickupData(pickupId,volunenteerId,PickupStatus.ASSIGNED);
 
-    if(!pickupdata?.pickUpOtpHash){
+    if(!pickupdata?.deliveryOtpHash){
         throw new AppError("PickUp is expired, No matching record for this pickup ID",404);
     }
-
-    const isverified=await bcrypt.compare(otp.Otp,pickupdata.pickUpOtpHash);
+    
+    const isverified=await VerifyOtp(otp.Otp,pickupdata.deliveryOtpHash);
 
     if(!isverified){
 
-        throw new AppError("Invlid otp",400);
+        throw new AppError("Invalid otp",400);
     }
-    
+
     const now=new Date();
     const deliveryOtp=await generateOtp();
-    const deliveryOtpHash=await bcrypt.hash(deliveryOtp,10);
+
+    const deliveryOtpHash=await Hash_otp(otp.Otp);
 
     const data=await tx.pickUps.updateMany({
         where:{
