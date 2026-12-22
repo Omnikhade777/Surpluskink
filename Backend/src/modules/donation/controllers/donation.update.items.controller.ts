@@ -6,6 +6,7 @@ import UpdateDonationitemsService from "../services/donation.update.items.servic
 
 const UpdateItemsController=async(req:Request,res:Response,next:NextFunction)=>{
    const body=req.body;
+   const ItemId=req.params.Id;
 
    try{
    const result=updatedonationitemObject.safeParse(body);
@@ -15,11 +16,11 @@ const UpdateItemsController=async(req:Request,res:Response,next:NextFunction)=>{
    }
    console.log(result.data)
 
-    if(typeof req.params.Id !=="string"){
+    if(typeof ItemId !=="string"){
     throw new AppError("invalid inputs",400);
    }
     
-   const updateitemRecord=await UpdateDonationitemsService(result.data,req.params.Id);
+   const updateitemRecord=await UpdateDonationitemsService(result.data,ItemId);
 
    return res.status(200).json({
     success:true,

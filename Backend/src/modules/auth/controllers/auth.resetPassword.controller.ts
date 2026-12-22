@@ -1,7 +1,7 @@
 import type { NextFunction, Request,Response} from "express";
 import { RestPasswordObject } from "../auth.validate.js";
 import { ResetPassword } from "../services/auth.resetPassword.service.js";
-import AppError from "../../utils.js";
+
 
 const ResetPasswordController=async(req:Request,res:Response,next:NextFunction)=>{
     
