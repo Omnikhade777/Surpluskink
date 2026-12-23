@@ -11,7 +11,7 @@ import VerifyDeliveryOtpController from "../controller/Volunenter.VerifyDelivery
 
 const router=Router();
 
-router.use(AuthorizedUser);
+// router.use(AuthorizedUser);
 router.post("/creare/profile",VolunentersController);
 router.delete("/delete/profile",DeleteVolunenterRecord);
 router.get("/get-my/profile",FetchProfileInfo)

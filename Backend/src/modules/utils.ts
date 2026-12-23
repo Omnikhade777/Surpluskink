@@ -72,3 +72,15 @@ export function CalculateTimeBasedOnDistance(distance:number):number{
 }
 
 
+
+export function CalcualateEstimatedSafeTotalTime(
+expiryDeadLine:string,
+volunenterReachingTime:string,
+Doar_Ngo_Traval_Time:string,
+Pickup_Otp_verification_Time:string,
+deliveryOtp_verification_time:string,
+Deliver_Before:string){
+
+    const safeDeadline=(expiryDeadLine)-Deliver_Before;
+    
+}

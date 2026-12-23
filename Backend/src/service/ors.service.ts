@@ -1,6 +1,5 @@
 import axios from "axios"
-import type { donationObject } from "../modules/donation/validate.donation.js";
-import type {z} from "zod";
+import "dotenv/config";
 
 interface locationPoints{
     longitude:string,
@@ -10,6 +9,7 @@ interface locationPoints{
 
 
 export async function CalculateRealTimeDistanceAndTime(volunentersPoints:locationPoints[],Destination:locationPoints){
+    
   
     const Response=await axios.post("https://api.heigit.org/openrouteservice/v2/matrix/driving-car",{
                  
@@ -25,10 +25,24 @@ export async function CalculateRealTimeDistanceAndTime(volunentersPoints:locatio
                                 
                             headers: {
 
-                                    Authorization: process.env.ORS_API_KEY!,
+                                    Authorization:process.env.ORS_API_KEY!,
                                     "Content-Type": "application/json"
                                 }
                         }
                  );
+
+
+  
+    const data=[...volunentersPoints].map((x,index)=>({
+
+                ...x,
+                distance:Response.data.distances[index][0],
+                duration:Response.data.durations[index][0]
+             
+    }));
+
+
+    return data;
+
 
 }

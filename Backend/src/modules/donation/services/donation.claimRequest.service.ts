@@ -1,6 +1,8 @@
+import { AvaibilityStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
 import { CalculateRealTimeDistanceAndTime } from "../../../service/ors.service.js";
 import AppError from "../../utils.js";
+
 
 const ClaimRequestForDonationService=async(donationId:string)=>{
 
@@ -9,25 +11,26 @@ const ClaimRequestForDonationService=async(donationId:string)=>{
             id:donationId
         }
     });
+    
 
     if(!donationdata){
         throw new AppError("Donation Record is missing",400);
     }
     
+
     const volunteers=await prisma.volunenters.findMany({
         where:{
             isVerified:true,
-            in:[
-                {city:donationdata.city},
-                {serviceare:donationdata.locality}
-            ]
+            currentStatus:AvaibilityStatus.ACTIVE,
+            // OR:[
+            //     {serviceArea:donationdata.city},
+            //     {currentLocation:donationdata.locality}
+            // ]
         },
-        select:{
-            longitude:true,
-            latitude:true
-        }
+     
     });
     
+
     if(!volunteers){
         throw new AppError("No know voluenteers in your area",404)
     }
@@ -38,6 +41,7 @@ const ClaimRequestForDonationService=async(donationId:string)=>{
                 "longitude":donationdata.longitude
                 });
 
+    
 
     const AllClaims=await prisma.claim.findMany({
         where:{
