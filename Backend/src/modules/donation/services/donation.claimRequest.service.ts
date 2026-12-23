@@ -1,7 +1,9 @@
 import prisma from "../../../db.js";
+import { CalculateRealTimeDistanceAndTime } from "../../../service/ors.service.js";
 import AppError from "../../utils.js";
 
 const ClaimRequestForDonationService=async(donationId:string)=>{
+
     const donationdata=await prisma.donation.findUnique({
         where:{
             id:donationId
@@ -11,6 +13,31 @@ const ClaimRequestForDonationService=async(donationId:string)=>{
     if(!donationdata){
         throw new AppError("Donation Record is missing",400);
     }
+    
+    const volunteers=await prisma.volunenters.findMany({
+        where:{
+            isVerified:true,
+            in:[
+                {city:donationdata.city},
+                {serviceare:donationdata.locality}
+            ]
+        },
+        select:{
+            longitude:true,
+            latitude:true
+        }
+    });
+    
+    if(!volunteers){
+        throw new AppError("No know voluenteers in your area",404)
+    }
+
+
+    const Distancedata=await CalculateRealTimeDistanceAndTime(volunteers,{
+                "latitude":donationdata.latitude,
+                "longitude":donationdata.longitude
+                });
+
 
     const AllClaims=await prisma.claim.findMany({
         where:{
