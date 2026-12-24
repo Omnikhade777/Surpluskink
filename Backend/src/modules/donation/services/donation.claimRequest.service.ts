@@ -1,10 +1,10 @@
 import { AvaibilityStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
 import { CalculateRealTimeDistanceAndTime } from "../../../service/ors.service.js";
-import AppError from "../../utils.js";
+import AppError, { CalcualateEstimatedSafeTotalTime, EstimatedTimeToReachAtDonarFromVolunenter } from "../../utils.js";
 
 
-const ClaimRequestForDonationService=async(donationId:string)=>{
+const ClaimRequestForDonationService=async(donationId:string,donationgapDuration:string)=>{
 
     const donationdata=await prisma.donation.findUnique({
         where:{
@@ -42,6 +42,8 @@ const ClaimRequestForDonationService=async(donationId:string)=>{
                 });
 
     
+    const voluenteersReachingTime=await EstimatedTimeToReachAtDonarFromVolunenter(Distancedata);
+
 
     const AllClaims=await prisma.claim.findMany({
         where:{
@@ -55,7 +57,7 @@ const ClaimRequestForDonationService=async(donationId:string)=>{
                 }]
        });
 
-       
+      
 
     if(AllClaims.length==0){
 
@@ -63,7 +65,14 @@ const ClaimRequestForDonationService=async(donationId:string)=>{
 
     }
 
-   return AllClaims;
+    const claims=await CalcualateEstimatedSafeTotalTime(
+      donationdata.expiryDeadLine,
+      voluenteersReachingTime,
+      AllClaims,
+      Number(donationgapDuration),
+    ); 
+
+   return claims;
 
 }
 

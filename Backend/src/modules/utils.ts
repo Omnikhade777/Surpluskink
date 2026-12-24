@@ -72,15 +72,70 @@ export function CalculateTimeBasedOnDistance(distance:number):number{
 }
 
 
-
-export function CalcualateEstimatedSafeTotalTime(
-expiryDeadLine:string,
-volunenterReachingTime:string,
-Doar_Ngo_Traval_Time:string,
-Pickup_Otp_verification_Time:string,
-deliveryOtp_verification_time:string,
-Deliver_Before:string){
-
-    const safeDeadline=(expiryDeadLine)-Deliver_Before;
+export async function EstimatedTimeToReachAtDonarFromVolunenter(Distancedata:any){
     
+     let AverageTime=0;
+     let sum=0;
+
+     for(let i=0;i<Distancedata.length;i++){
+         sum=sum+Distancedata[i].duration;
+     }
+
+     AverageTime=Math.floor((sum/Distancedata.length));
+
+     return AverageTime;
+}
+
+
+export async function CalcualateEstimatedSafeTotalTime(
+expiryDeadLine:any,
+voluenteersReachingTime:number,
+AllClaims:any,
+donationgapDuration:number,
+) {
+
+  let pickupOtpVerification=5;
+  let deliveryOtpVerification=5;
+  let extraforunexpectedDelay=15;
+  let voluenteersAssignmentTime=15;
+  
+  
+  let actualtime=pickupOtpVerification+
+                deliveryOtpVerification+
+                extraforunexpectedDelay+
+                voluenteersReachingTime+
+                voluenteersAssignmentTime
+               
+               
+const safedeliveryDeadline=new Date(
+                  new Date(expiryDeadLine).getTime() - donationgapDuration*60*1000);
+
+const now = Date.now();
+
+let EstimatedValidRequestToAccept=AllClaims.map((x:any)=>{
+    
+    const Totaltime = actualtime + x.estimatedTime;
+
+
+    const expectedCompletionTime=new Date(
+        now + Totaltime * 60 * 1000 
+    )
+
+    const slack=Math.floor(
+    (safedeliveryDeadline.getTime() -
+     expectedCompletionTime.getTime()) / (60 * 1000)
+    );
+
+    return {
+        ...x,
+        safedeliveryDeadline,
+        expectedCompletionTime,
+        slack
+    } 
+
+   }).filter((x:any)=>x.slack>0)
+    
+ 
+ return EstimatedValidRequestToAccept;
+
 }

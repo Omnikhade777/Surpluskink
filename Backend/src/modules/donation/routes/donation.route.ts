@@ -23,7 +23,7 @@ router.post("/create/items",CreateDonationitems);
 router.patch("/update/items/:Id",UpdateItemsController);
 router.delete("/delete/items/:Id",DeleteitemsController);
 router.patch("/donor/publish/donation/:donationId",PublishDonationConttroller)
-router.get("/claims/for-donation/:donationId",ClaimRequestForDonation);
+router.get("/claims/for-donation/:donationId/:Timeduration",ClaimRequestForDonation);
 router.patch("/claim/approve/:ngoId/:donationId/:claimId",ApproveClaimController);
 router.get("/pickup/otp/:donationId",GetPickUpOtpController)
 
