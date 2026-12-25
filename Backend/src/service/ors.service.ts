@@ -8,17 +8,17 @@ interface locationPoints{
 
 
 
-export async function CalculateRealTimeDistanceAndTime(volunentersPoints:locationPoints[],Destination:locationPoints){
+export async function CalculateRealTimeDistanceAndTime(OriginPoints:locationPoints[],Destination:locationPoints){
     
   
     const Response=await axios.post("https://api.heigit.org/openrouteservice/v2/matrix/driving-car",{
                  
                                locations:[
-                                 ...volunentersPoints.map(v=>[v.longitude,v.latitude]),
+                                 ...OriginPoints.map(v=>[v.longitude,v.latitude]),
                                  [Destination.longitude,Destination.latitude]
                                ],
-                               sources:volunentersPoints.map((_,index)=>String(index)),
-                               destinations:[String(volunentersPoints.length)],
+                               sources:OriginPoints.map((_,index)=>String(index)),
+                               destinations:[String(OriginPoints.length)],
                                metrics: ["distance", "duration"]
                               
                                },{
@@ -33,16 +33,18 @@ export async function CalculateRealTimeDistanceAndTime(volunentersPoints:locatio
 
 
   
-    const data=[...volunentersPoints].map((x,index)=>({
+    const data=[...OriginPoints].map((x,index)=>({
 
                 ...x,
-                distance:Response.data.distances[index][0],
-                duration:Response.data.durations[index][0]
+                distance:Math.round((Response.data.distances[index][0] / 1000) * 100) / 100,
+                distanceUnit:"km",
+                duration:Math.round((Response.data.durations[index][0] / 60) * 100) / 100,
+                durationUnit:"min"
              
     }));
 
 
-    return data;
+return data;
 
 
 }

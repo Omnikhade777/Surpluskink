@@ -4,7 +4,7 @@ import AppError from "../../utils.js";
 
 const GetNearDonations=async(req:Request,res:Response,next:NextFunction)=>{
     
-    const userid=req.User?.id;
+    const userid="0ab35d4b-3c5d-480b-91c6-ad5c04483906";
     if(!userid){
         throw new AppError("invlid user",400);
     }

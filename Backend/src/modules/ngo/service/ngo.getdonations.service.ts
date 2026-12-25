@@ -1,6 +1,7 @@
 
 import { DonationStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
+import { CalculateRealTimeDistanceAndTime } from "../../../service/ors.service.js";
 import AppError, { calculateDistance, CalculateTimeBasedOnDistance } from "../../utils.js";
 
 //it need some nurishment
@@ -53,11 +54,11 @@ const GetNearDonationsService=async(userid:string)=>{
 
         where:{
             status:DonationStatus.AVAILABLE,
-            OR:[
-                {locality:ngodata?.locality},  //use a geographical radius, for example 10 km, 20 km, or 30 km, instead of relying only on city and locality. later
-                {city:ngodata.city},
-                {city:ngodata.serviceArea}
-            ],
+            // OR:[
+            //     {locality:ngodata?.locality},  //use a geographical radius, for example 10 km, 20 km, or 30 km, instead of relying only on city and locality. later
+            //     {city:ngodata.city},
+            //     {city:ngodata.serviceArea}
+            // ],
             // estimatedMeal:{
             //     some:{},
                 //    every:{
@@ -65,36 +66,37 @@ const GetNearDonationsService=async(userid:string)=>{
                 //    }  
             //     lte:ngodata.availableMealCapacity // here is some thing that gives internal server error
             // },
-            estimatedMealUnit:ngodata.availableCapacityUnite,
-            donationitems:{
-               some:{},
-                every:{
-                    dietaryTags:{
-                        in:ngodata.acceptedDietaryTags
-                    }
-                }
-            },
-            availableFrom:{
-                lte:ngodata.pickupAvailableUntile
+        //     estimatedMealUnit:ngodata.availableCapacityUnite,
+        //     donationitems:{
+        //        some:{},
+        //         every:{
+        //             dietaryTags:{
+        //                 in:ngodata.acceptedDietaryTags
+        //             }
+        //         }
+        //     },
+        //     availableFrom:{
+        //         lte:ngodata.pickupAvailableUntile
 
-            },
-            availableTill:{
-                gte:ngodata.pickupAvailableFrom
-            },
+        //     },
+        //     availableTill:{
+        //         gte:ngodata.pickupAvailableFrom
+        //     },
 
-            // expiryDeadLine:{
-            //         gt:now,  //Is three hours enough for the NGO to claim, assign a volunteer, pick up and deliver the donation?
-            //         lt:startOfTomorrow                      //you may eventually want to calculate the required time using estimated pickup and delivery duration.
-            //  }, 
+        //     // expiryDeadLine:{
+        //     //         gt:now,  //Is three hours enough for the NGO to claim, assign a volunteer, pick up and deliver the donation?
+        //     //         lt:startOfTomorrow                      //you may eventually want to calculate the required time using estimated pickup and delivery duration.
+        //     //  }, 
 
-           publishedAt: {
-               gte: startOfToday,
-               lt: startOfTomorrow
-            }
-        },
+        //    publishedAt: {
+        //        gte: startOfToday,
+        //        lt: startOfTomorrow
+        //     }
+        // },
 
-        include:{
-            donationitems:true
+        // include:{
+        //     donationitems:true
+        // }
         }
         
     });
@@ -103,30 +105,15 @@ const GetNearDonationsService=async(userid:string)=>{
     if(doantiondata.length==0){
         return [];
     }
-
-    const ngolatitude=Number(ngodata.latitude);
-    const ngolongitude=Number(ngodata.longitude);
-
-
-    const distance=doantiondata.map((x)=>{
     
-    const donationlatitude=Number(x.latitude);
-    const donationlongitude=Number(x.longitude);    
+    const estimatedData=await CalculateRealTimeDistanceAndTime(doantiondata,{
+                                    "latitude":ngodata.latitude,
+                                    "longitude":ngodata.longitude
+                                });
 
-    if(!ngolatitude || !ngolongitude || !donationlatitude || !donationlongitude){ 
-        throw new AppError("longitude or latitude is missing",400)}
-
-    const distance=calculateDistance(ngolatitude,ngolongitude,donationlatitude,donationlongitude);
-
-    return {
-             ...x,
-             distance:Number(distance.toFixed(2)),
-             EstimatedTimeInMinutes:CalculateTimeBasedOnDistance(distance) 
-        }}).sort((a,b)=>a.distance-b.distance);
+    
         
-
-    return distance;
-    
+    return estimatedData;
 
 }
 
