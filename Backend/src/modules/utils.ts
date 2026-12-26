@@ -92,8 +92,7 @@ export async function CalcualateEstimatedSafeTotalTime(
 expiryDeadLine:any,
 voluenteersReachingTime:number,
 AllClaims:any,
-donationgapDuration:number,
-) {
+donationgapDuration:number){
 
   let pickupOtpVerification=5;
   let deliveryOtpVerification=5;
@@ -134,10 +133,43 @@ let EstimatedValidRequestToAccept=AllClaims.map((x:any)=>{
         slack
     } 
 
-   }).filter((x:any)=>x.slack>0)
+   })
     
  
  return EstimatedValidRequestToAccept;
 
 }
 
+
+export const EstimatedTimelines={
+    pickupOtpVerification:5,
+    deliveryOtpVerification:5,
+    voluenteersAssignmentTime:10,
+
+}
+
+
+export async function CalculateExpectedCompletionTime(
+     pickupOtpVerification=0,
+     deliveryOtpVerification=0,
+     voluenteersAssignmentTime=0,
+     volunenteerReachingTimeToDonor=0,
+     volunenteerReachingTimeToNgo=0,
+
+){
+    
+  let now= Date.now();
+
+  let extraforunexpectedDelay=15;
+
+  let Totaltime=pickupOtpVerification+
+                             deliveryOtpVerification+
+                             voluenteersAssignmentTime+
+                             volunenteerReachingTimeToDonor+
+                             volunenteerReachingTimeToNgo+
+                             extraforunexpectedDelay
+
+   let estimatedTime= new Date(now + Totaltime * 60 * 1000);
+
+   return estimatedTime;
+}

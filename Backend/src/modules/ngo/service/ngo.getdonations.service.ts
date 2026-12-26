@@ -2,7 +2,7 @@
 import { DonationStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
 import { CalculateRealTimeDistanceAndTime } from "../../../service/ors.service.js";
-import AppError, { calculateDistance, CalculateTimeBasedOnDistance } from "../../utils.js";
+import AppError from "../../utils.js";
 
 //it need some nurishment
 
@@ -106,6 +106,7 @@ const GetNearDonationsService=async(userid:string)=>{
         return [];
     }
     
+    
     const estimatedData=await CalculateRealTimeDistanceAndTime(doantiondata,{
                                     "latitude":ngodata.latitude,
                                     "longitude":ngodata.longitude
@@ -118,3 +119,4 @@ const GetNearDonationsService=async(userid:string)=>{
 }
 
 export default GetNearDonationsService;
+

@@ -128,6 +128,7 @@ model Donation {
   title             String
   publishedAt       DateTime?     
   expiryDeadLine    DateTime?
+  safeDeliveryDeadline DateTime?
   estimatedMeal     Int   //idealy it shoudl be not null 
   estimatedMealUnit QuantityUnit      @default(KG)
   status            DonationStatus    @default(DRAFT)

@@ -31,8 +31,6 @@ export async function CalculateRealTimeDistanceAndTime(OriginPoints:locationPoin
                         }
                  );
 
-
-  
     const data=[...OriginPoints].map((x,index)=>({
 
                 ...x,
@@ -48,3 +46,4 @@ return data;
 
 
 }
+
