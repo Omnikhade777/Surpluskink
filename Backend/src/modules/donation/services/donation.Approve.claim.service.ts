@@ -1,12 +1,12 @@
 import { AvaibilityStatus, ClaimeStatus, DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError from "../../utils.js";
+import AppError, { CalculateExpectedCompletionTime, DateAndTime, EstimatedTimelines, findSlack, NearbyVolunenteersReachingTime} from "../../utils.js";
 import type { ResponseForNgo } from "../validate.donation.js";
 import type {z} from "zod"
 
 type responsedata=z.infer<typeof ResponseForNgo>
 
-const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,response:responsedata)=>{
+const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,estimatedTimeToReachNgo:number,response:responsedata)=>{
       
     const donationdata=await prisma.donation.findUnique({
         where:{
@@ -50,6 +50,11 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,re
           throw new AppError("claim is already in proccess !",400)
        }
 
+      
+       const VolunenteersReachingTime=await NearbyVolunenteersReachingTime(donationdata);
+
+        console.log(VolunenteersReachingTime)
+
         const approveclaimoperation=await prisma.$transaction(async(tx)=>{
 
             const approveclaim=await tx.claim.update({
@@ -75,14 +80,15 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,re
                      
              }); 
 
-             
-             await prisma.pickUps.create({
+           
+           await tx.pickUps.create({
               data:{
                 claimId:claimId,
                 status:PickupStatus.WAITING_FOR_VOLUNTEER
               }
              });
-
+            
+      
             
          const IsDonationUpdated=await tx.donation.updateMany({
                     where:{
@@ -99,9 +105,31 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,re
             if(IsDonationUpdated.count==0){
                throw new AppError("Donation is already reserved !",409)
             }
+             
+            
 
+           const estimatedtime=CalculateExpectedCompletionTime({ 
+                       pickupOtpVerification:EstimatedTimelines.pickupOtpVerification,
+                       deliveryOtpVerification:EstimatedTimelines.deliveryOtpVerification,
+                       voluenteersAssignmentTime:EstimatedTimelines.voluenteersAssignmentTime,
+                       volunenteerReachingTimeToDonor:VolunenteersReachingTime,
+                       volunenteerReachingTimeToNgo:estimatedTimeToReachNgo,
+                       extraforunexpectedDelay:EstimatedTimelines.extraforunexpectedDelay
+                    })
+         
+          const slack=findSlack(donationdata.safeDeliveryDeadline,estimatedtime);
+          const SafeDeliveryDeadline=DateAndTime(donationdata.safeDeliveryDeadline)
+          const EstimatedTime=DateAndTime(estimatedtime);
 
-        });
+         return{    
+                    EstimatedTime,
+                    slack,
+                    donationId:approveclaim.donationId,
+                    ngoid:approveclaim.ngoId,
+                    claimId:approveclaim.id,
+                    safeDeliveryDeadline:SafeDeliveryDeadline
+                }
+    });
 
 
        

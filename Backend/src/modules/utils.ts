@@ -2,6 +2,9 @@ import jwt from "jsonwebtoken";
 import "dotenv/config"
 import crypto from "node:crypto";
 import type { ZodIssue } from "zod";
+import prisma from "../db.js";
+import { AvaibilityStatus } from "../../generated/prisma/enums.js";
+import { CalculateRealTimeDistanceAndTime } from "../service/ors.service.js";
 
 
 class AppError extends Error{
@@ -72,7 +75,36 @@ export function CalculateTimeBasedOnDistance(distance:number):number{
 }
 
 
-export async function EstimatedTimeToReachAtDonarFromVolunenter(Distancedata:any){
+
+
+export async function NearbyVolunenteersReachingTime(entity:any){
+
+      const volunteers=await prisma.volunenters.findMany({
+        where:{
+            isVerified:true,
+            currentStatus:AvaibilityStatus.ACTIVE,
+            OR:[
+                {serviceArea:entity.city},
+                {currentLocation:entity.locality}
+            ]
+        },
+     
+      });
+
+        if(!volunteers){
+        throw new AppError("No know voluenteers in your area",404)
+       }
+
+
+        const Distancedata=await CalculateRealTimeDistanceAndTime(volunteers,entity);
+
+     
+        return  EstimatedTimeToReachAtDonarFromVolunenter(Distancedata);
+ 
+}
+
+
+export function EstimatedTimeToReachAtDonarFromVolunenter(Distancedata:any){
     
      let AverageTime=0;
      let sum=0;
@@ -80,51 +112,53 @@ export async function EstimatedTimeToReachAtDonarFromVolunenter(Distancedata:any
      for(let i=0;i<Distancedata.length;i++){
          sum=sum+Distancedata[i].duration;
      }
+  
 
-     AverageTime=Math.floor((sum/Distancedata.length));
+     AverageTime=Math.round((sum/Distancedata.length));
 
      return AverageTime;
 }
 
 
 
-export async function CalcualateEstimatedSafeTotalTime(
-expiryDeadLine:any,
-voluenteersReachingTime:number,
-AllClaims:any,
-donationgapDuration:number){
 
-  let pickupOtpVerification=5;
-  let deliveryOtpVerification=5;
-  let extraforunexpectedDelay=15;
-  let voluenteersAssignmentTime=15;
-  
-  
-  let actualtime=pickupOtpVerification+
-                deliveryOtpVerification+
-                extraforunexpectedDelay+
-                voluenteersReachingTime+
-                voluenteersAssignmentTime
-               
-               
-const safedeliveryDeadline=new Date(
-                  new Date(expiryDeadLine).getTime() - donationgapDuration*60*1000);
+export const EstimatedTimelines={
+    pickupOtpVerification:5,
+    deliveryOtpVerification:5,
+    voluenteersAssignmentTime:10,
+    extraforunexpectedDelay:15
+
+}
+
+
+
+export async function CalcualateEstimatedSafeTotalTime(
+volunenteerReachingTimeToDonor:number,
+AllClaims:any,
+safedeliveryDeadline:any){
+
 
 const now = Date.now();
 
-let EstimatedValidRequestToAccept=AllClaims.map((x:any)=>{
+
+return AllClaims.map((x:any)=>{
     
-    const Totaltime = actualtime + x.estimatedTime;
+      let expectedCompletionTime=CalculateExpectedCompletionTime( 
+              { 
+               pickupOtpVerification:EstimatedTimelines.pickupOtpVerification,
+               deliveryOtpVerification:EstimatedTimelines.deliveryOtpVerification,
+               voluenteersAssignmentTime:EstimatedTimelines.voluenteersAssignmentTime,
+               volunenteerReachingTimeToDonor,
+               volunenteerReachingTimeToNgo:x.estimatedTime,
+               extraforunexpectedDelay:EstimatedTimelines.extraforunexpectedDelay,
+               now
+            }
+       );
+    
+    
 
+    const slack=findSlack(safedeliveryDeadline,expectedCompletionTime)
 
-    const expectedCompletionTime=new Date(
-        now + Totaltime * 60 * 1000 
-    )
-
-    const slack=Math.floor(
-    (safedeliveryDeadline.getTime() -
-     expectedCompletionTime.getTime()) / (60 * 1000)
-    );
 
     return {
         ...x,
@@ -136,31 +170,31 @@ let EstimatedValidRequestToAccept=AllClaims.map((x:any)=>{
    })
     
  
- return EstimatedValidRequestToAccept;
+}
 
+export function findSlack(safeDeliveryDeadline:any,expectedCompletionTime:any){
+
+    console.log(safeDeliveryDeadline,expectedCompletionTime)
+    return Math.floor(
+                    (safeDeliveryDeadline.getTime() -
+                     expectedCompletionTime.getTime()) / (60 * 1000)
+                    );
 }
 
 
-export const EstimatedTimelines={
-    pickupOtpVerification:5,
-    deliveryOtpVerification:5,
-    voluenteersAssignmentTime:10,
 
-}
-
-
-export async function CalculateExpectedCompletionTime(
+export function CalculateExpectedCompletionTime(
+    { 
      pickupOtpVerification=0,
      deliveryOtpVerification=0,
      voluenteersAssignmentTime=0,
      volunenteerReachingTimeToDonor=0,
      volunenteerReachingTimeToNgo=0,
+     extraforunexpectedDelay=0,
+     now=Date.now()
+}={}
 
 ){
-    
-  let now= Date.now();
-
-  let extraforunexpectedDelay=15;
 
   let Totaltime=pickupOtpVerification+
                              deliveryOtpVerification+
@@ -172,4 +206,23 @@ export async function CalculateExpectedCompletionTime(
    let estimatedTime= new Date(now + Totaltime * 60 * 1000);
 
    return estimatedTime;
+}
+
+
+
+
+
+export function DateAndTime(date:any){
+
+ return date.toLocaleString("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+}).replace(/\b(am|pm)\b/gi, (value:any) => value.toUpperCase());
+
 }

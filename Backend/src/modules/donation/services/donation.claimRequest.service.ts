@@ -1,10 +1,9 @@
-import { AvaibilityStatus } from "../../../../generated/prisma/enums.js";
+
 import prisma from "../../../db.js";
-import { CalculateRealTimeDistanceAndTime } from "../../../service/ors.service.js";
-import AppError, { CalcualateEstimatedSafeTotalTime, EstimatedTimeToReachAtDonarFromVolunenter } from "../../utils.js";
+import AppError, { CalcualateEstimatedSafeTotalTime, NearbyVolunenteersReachingTime } from "../../utils.js";
 
 
-const ClaimRequestForDonationService=async(donationId:string,donationgapDuration:string)=>{
+const ClaimRequestForDonationService=async(donationId:string)=>{
 
     const donationdata=await prisma.donation.findUnique({
         where:{
@@ -18,36 +17,13 @@ const ClaimRequestForDonationService=async(donationId:string,donationgapDuration
     }
     
 
-    const volunteers=await prisma.volunenters.findMany({
-        where:{
-            isVerified:true,
-            currentStatus:AvaibilityStatus.ACTIVE,
-            // OR:[
-            //     {serviceArea:donationdata.city},
-            //     {currentLocation:donationdata.locality}
-            // ]
-        },
-     
-    });
-    
 
-    if(!volunteers){
-        throw new AppError("No know voluenteers in your area",404)
-    }
-
-
-    const Distancedata=await CalculateRealTimeDistanceAndTime(volunteers,{
-                "latitude":donationdata.latitude,
-                "longitude":donationdata.longitude
-                });
-
-    
-    const voluenteersReachingTime=await EstimatedTimeToReachAtDonarFromVolunenter(Distancedata);
+ const  voluenteersReachingTime=await NearbyVolunenteersReachingTime(donationdata);
 
 
     const AllClaims=await prisma.claim.findMany({
         where:{
-            donationId:donationdata.id,
+           donationId:donationdata.id
         },
         orderBy:[{
                   estimatedDistance:"asc",
@@ -56,7 +32,7 @@ const ClaimRequestForDonationService=async(donationId:string,donationgapDuration
                   estimatedTime:"asc"
                 }]
        });
-
+ 
       
 
     if(AllClaims.length==0){
@@ -65,13 +41,14 @@ const ClaimRequestForDonationService=async(donationId:string,donationgapDuration
 
     }
 
+
     const claims=await CalcualateEstimatedSafeTotalTime(
-      donationdata.expiryDeadLine,
       voluenteersReachingTime,
       AllClaims,
-      Number(donationgapDuration),
+      donationdata.safeDeliveryDeadline
     ); 
-
+   
+  
    return claims;
 
 }
