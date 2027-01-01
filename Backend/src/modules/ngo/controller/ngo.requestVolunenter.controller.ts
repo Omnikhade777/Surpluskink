@@ -7,25 +7,26 @@ import RequestVolunenterService from "../service/ngo.requestVolunenter.service.j
 const RequestVolunenterController=async(req:Request,res:Response,next:NextFunction)=>{
  
     const claimID=req.params.claimID;
-    const volunentersdata=req.body;
+    const volunenterId=req.params.volunteer_id;
 
     if(!claimID || typeof claimID != "string"){
         throw new AppError("ClaimID is not provided for volunenter request",400);
     }
 
-    if(!volunentersdata){
+    if(typeof volunenterId !== "string"){
         throw new AppError("VolunenterID is not provided",400);
     }
 
     try{
 
-    const IsRequested=await RequestVolunenterService(claimID,volunentersdata);
+    const IsRequestedData=await RequestVolunenterService(claimID,volunenterId);
     
     return res.status(201).json({
         success:true,
         message:"request sended !",
-        data:IsRequested.count
-    })
+        data:IsRequestedData
+    });
+    
     }catch(error){
 
         next(error);

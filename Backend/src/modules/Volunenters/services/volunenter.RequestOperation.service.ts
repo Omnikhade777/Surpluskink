@@ -1,7 +1,7 @@
 
 import { PickupStatus, VolunteerOfferStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError, { generateOtp } from "../../utils.js";
+import AppError, { CalcualateEstimatedSafeTotalTime, CalculateExpectedCompletionTime, EstimatedTimelines, findSlack, generateOtp } from "../../utils.js";
 import bcrypt from "bcrypt"
 //improvement and topic to learn (concurrency);
 
@@ -10,7 +10,7 @@ import bcrypt from "bcrypt"
 //Use a database transaction and a conditional update (updateMany with the condition that the pickup is still unassigned) to prevent double assignment.
 
 
-const RequestOperationsService=async(status:number,userid:string,requestId:string)=>{
+const RequestOperationsService=async(status:number,userid:string,requestId:string,voluenteersReachingTime:string)=>{
     
   const volunenterdata=await prisma.volunenters.findUnique({
     where:{
@@ -29,12 +29,20 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
             status:VolunteerOfferStatus.PENDING
     },
     include:{
-      pickups:true
+      pickups:{
+         include:{
+          claim:{
+            include:{
+              donation:true
+            }
+          },
+         }
+      },
     }
   });
 
    if(!volunenterOfferdata){
-     throw new AppError("Request record is missing or Volunteer offer not found",404)
+     throw new AppError("No volunenterOfferdata found",404)
    }
 
    if(volunenterOfferdata?.pickups.status !== PickupStatus.WAITING_FOR_VOLUNTEER){
@@ -65,8 +73,23 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
 
       }
 
+    
+      const estimatedtime=CalculateExpectedCompletionTime({ 
+                            pickupOtpVerification:EstimatedTimelines.pickupOtpVerification,
+                            deliveryOtpVerification:EstimatedTimelines.deliveryOtpVerification,
+                            volunenteerReachingTimeToDonor:Number(voluenteersReachingTime),
+                            volunenteerReachingTimeToNgo:volunenterOfferdata.pickups.claim.estimatedTime ?? undefined,
+                            extraforunexpectedDelay:EstimatedTimelines.extraforunexpectedDelay
+                         });
+      
+       
+       const slack=findSlack(volunenterOfferdata.pickups.claim.donation.safeDeliveryDeadline!,estimatedtime);
 
 
+       if(slack<0){
+         throw new AppError(`Deliverty is not possible for this ngo ! . because slack is ${slack} min `,409)
+       }
+       
 
        const volunteerdata=await tx.volunenterOffer.update({
          where:{
@@ -92,17 +115,20 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
 
             });
 
+      console.log(pickup)
 
         if(pickup.count==0){
             throw new AppError("pickup is already assigned",409)
         }
          
       const PickupHashOtp=await generateOtp();
+   
       const hashotp=await bcrypt.hash(PickupHashOtp,10);
-  
+
+      
        await tx.pickUps.update({
           where:{
-             id:requestId
+             id:volunteerdata.pickupId
           },
           data:{
             pickUpOtpHash:hashotp,
@@ -118,7 +144,7 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
           }
         });
 
-
+    
         await tx.volunenterOffer.updateMany({
             where:{
                pickupId:volunteerdata.pickupId,

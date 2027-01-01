@@ -17,9 +17,9 @@ router.delete("/delete/profile",DeleteVolunenterRecord);
 router.get("/get-my/profile",FetchProfileInfo)
 router.patch("/update/profile",UpdateProfileVolunenter);
 router.get("/all/Pickup/Requests",GetAllRequstForPickupControllers);
-router.patch("/request/operation",RequestOperationsController);
-router.get("/verify/pickupOtp/:pickupId",VerifyPickUpOtpController);
-router.get("/verify/deliveryOtp/:pickupId",VerifyDeliveryOtpController)
+router.patch("/request/operation/:volunenterReachingTimeTodonation",RequestOperationsController);
+router.post("/verify/pickupOtp/:pickupId",VerifyPickUpOtpController);
+router.post("/verify/deliveryOtp/:pickupId",VerifyDeliveryOtpController)
 
 export default router;
 

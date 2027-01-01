@@ -1,6 +1,6 @@
 import { DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError from "../../utils.js";
+import AppError, { CalculateExpectedCompletionTime, EstimatedTimelines, findSlack } from "../../utils.js";
 import type { OtpObject } from "../Validate.Volunenters.js";
 import type {z} from "zod";
 import { FetchPickupData, VerifyOtp } from "../Config.js";
@@ -12,6 +12,21 @@ const VerifyDeliveryOtpService=async(pickupid:string,volunenteerId:string,otp:de
       const result=await prisma.$transaction(async(tx)=>{
 
         const pickupdata=await FetchPickupData(pickupid,volunenteerId,PickupStatus.PICKED_UP);
+        
+        if(!pickupdata || !pickupdata?.claim.donation.safeDeliveryDeadline){
+
+        throw new AppError("Pickupdata is missing",404);
+
+        }
+
+       const currentTime=new Date(Date.now());
+        
+       const slack=findSlack(pickupdata?.claim.donation.safeDeliveryDeadline,currentTime);
+      console.log(slack)
+
+        if(slack<0){
+         throw new AppError(`Remaining time is not sufficient for delivery ! . because slack is ${slack} min `,409)
+       }
 
         if(!pickupdata?.deliveryOtpHash){
             throw new AppError("pickup is expired , No matching record for this pickupd Id",404);

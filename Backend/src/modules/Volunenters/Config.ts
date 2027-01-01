@@ -6,15 +6,23 @@ import AppError from "../utils.js";
 
 
 export async function FetchPickupData(id:string,volunenteerId:string,status:PickupStatus){
-       
+      
     return await prisma.pickUps.findFirst({
      where:{
             id,
             volunteerAssignedId:volunenteerId,
             status:status
 
+        },
+        include:{
+            claim:{
+                include:{
+                    donation:true
+                }
+            }
         }
     });
+    
 }
 
 
