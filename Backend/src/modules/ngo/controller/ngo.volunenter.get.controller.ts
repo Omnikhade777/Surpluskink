@@ -25,7 +25,7 @@ const GetNearByVolunentercontroller=async(req:Request,res:Response,next:NextFunc
   return res.status(200).json({
     success:true,
     message:"data fetched successfully !",
-    data:getvolunenters
+    data:getvolunenters,
   });
 
      

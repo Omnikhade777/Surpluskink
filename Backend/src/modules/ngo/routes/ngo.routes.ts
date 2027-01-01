@@ -25,7 +25,7 @@ router.patch("/data-ngo/update",UpdateNgoProfile);
 router.post("/claim/donation/:id",ClaimDonationController)
 router.patch("/claim/cancel/:claimid/:donationId",ClaimCancelDonationController);
 router.get("/get-all/claims",GetMyAllClaims);
-router.get("/get/volunenters/pickup-claim/:claimId",GetNearByVolunentercontroller)
+router.get("/get/volunenters/pickup-claim/:claimId",GetNearByVolunentercontroller);
 router.post("/request/volunenter/:claimID",RequestVolunenterController);
 router.get("/get/delivery-Otp/:claimId",GetDeliveryOtpController);
 

@@ -132,24 +132,19 @@ export const EstimatedTimelines={
 
 
 
-export async function CalcualateEstimatedSafeTotalTime(
+export function CalcualateEstimatedSafeTotalTime(
 volunenteerReachingTimeToDonor:number,
-AllClaims:any,
-safedeliveryDeadline:any){
-
-
-const now = Date.now();
-
-
-return AllClaims.map((x:any)=>{
-    
+volunteerReachingTimeToNgo:any,
+safedeliveryDeadline:any,
+now:any){
+ 
       let expectedCompletionTime=CalculateExpectedCompletionTime( 
               { 
                pickupOtpVerification:EstimatedTimelines.pickupOtpVerification,
                deliveryOtpVerification:EstimatedTimelines.deliveryOtpVerification,
                voluenteersAssignmentTime:EstimatedTimelines.voluenteersAssignmentTime,
                volunenteerReachingTimeToDonor,
-               volunenteerReachingTimeToNgo:x.estimatedTime,
+               volunenteerReachingTimeToNgo:volunteerReachingTimeToNgo,
                extraforunexpectedDelay:EstimatedTimelines.extraforunexpectedDelay,
                now
             }
@@ -161,26 +156,24 @@ return AllClaims.map((x:any)=>{
 
 
     return {
-        ...x,
         safedeliveryDeadline,
         expectedCompletionTime,
         slack
     } 
-
-   })
-    
  
 }
 
-export function findSlack(safeDeliveryDeadline:any,expectedCompletionTime:any){
 
-    console.log(safeDeliveryDeadline,expectedCompletionTime)
-    return Math.floor(
-                    (safeDeliveryDeadline.getTime() -
-                     expectedCompletionTime.getTime()) / (60 * 1000)
-                    );
+export function findSlack(
+    safeDeliveryDeadline: Date,
+    expectedCompletionTime: Date
+) {
+    const slack =
+        (safeDeliveryDeadline.getTime() -
+         expectedCompletionTime.getTime()) / (1000 * 60);
+
+    return Number(slack.toFixed(2));
 }
-
 
 
 export function CalculateExpectedCompletionTime(

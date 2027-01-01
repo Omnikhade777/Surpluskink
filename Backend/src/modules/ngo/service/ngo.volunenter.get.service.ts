@@ -1,8 +1,9 @@
 import type {z} from "zod";
 import { AvaibilityStatus, ClaimeStatus, Vehicles } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError from "../../utils.js";
+import AppError, { CalcualateEstimatedSafeTotalTime, EstimatedTimeToReachAtDonarFromVolunenter } from "../../utils.js";
 import type { requireVehicleObject } from "../validate.ngo.js";
+import { CalculateRealTimeDistanceAndTime } from "../../../service/ors.service.js";
 
 // type vehicletype=z.infer<typeof requireVehicleObject>
 
@@ -73,8 +74,26 @@ const GetNearByVolunenterService=async(claimId:string)=>{
             //also match the time the estimated time that take to pickup the dilivery,drop the dilivery means the total time should mathc or should be less that expiry
         }
     });
+     
+    const Distancedata=await CalculateRealTimeDistanceAndTime(volunenterdata,claimdata.donation)
+    
+    const now =Date.now();
 
-    return volunenterdata;
+    const Data=Distancedata.map((x:any)=>{
+        return {
+            ...x,
+            ...CalcualateEstimatedSafeTotalTime(
+                x.duration,
+                claimdata.estimatedTime,
+                claimdata.donation.safeDeliveryDeadline,
+                now
+
+            )
+        }
+    });
+
+
+    return Data;
 }
 
 export default GetNearByVolunenterService;

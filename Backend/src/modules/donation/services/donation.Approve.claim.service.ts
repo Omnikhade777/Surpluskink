@@ -53,7 +53,29 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,es
       
        const VolunenteersReachingTime=await NearbyVolunenteersReachingTime(donationdata);
 
-        console.log(VolunenteersReachingTime)
+           
+
+           const estimatedtime=CalculateExpectedCompletionTime({ 
+                       pickupOtpVerification:EstimatedTimelines.pickupOtpVerification,
+                       deliveryOtpVerification:EstimatedTimelines.deliveryOtpVerification,
+                       voluenteersAssignmentTime:EstimatedTimelines.voluenteersAssignmentTime,
+                       volunenteerReachingTimeToDonor:VolunenteersReachingTime,
+                       volunenteerReachingTimeToNgo:estimatedTimeToReachNgo,
+                       extraforunexpectedDelay:EstimatedTimelines.extraforunexpectedDelay
+                    });
+
+         
+         if(!donationdata.safeDeliveryDeadline){
+            throw new AppError("safe Deadline is missing",400);
+         }
+
+          const slack=findSlack(donationdata.safeDeliveryDeadline,estimatedtime);
+          
+          if(slack<0){
+             throw new AppError(`Deliverty is not possible for this ngo ! . because slack is ${slack} min `,409)
+          }
+
+       
 
         const approveclaimoperation=await prisma.$transaction(async(tx)=>{
 
@@ -105,22 +127,11 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,es
             if(IsDonationUpdated.count==0){
                throw new AppError("Donation is already reserved !",409)
             }
+
+         const SafeDeliveryDeadline=DateAndTime(donationdata.safeDeliveryDeadline)
+          
+         const EstimatedTime=DateAndTime(estimatedtime);
              
-            
-
-           const estimatedtime=CalculateExpectedCompletionTime({ 
-                       pickupOtpVerification:EstimatedTimelines.pickupOtpVerification,
-                       deliveryOtpVerification:EstimatedTimelines.deliveryOtpVerification,
-                       voluenteersAssignmentTime:EstimatedTimelines.voluenteersAssignmentTime,
-                       volunenteerReachingTimeToDonor:VolunenteersReachingTime,
-                       volunenteerReachingTimeToNgo:estimatedTimeToReachNgo,
-                       extraforunexpectedDelay:EstimatedTimelines.extraforunexpectedDelay
-                    })
-         
-          const slack=findSlack(donationdata.safeDeliveryDeadline,estimatedtime);
-          const SafeDeliveryDeadline=DateAndTime(donationdata.safeDeliveryDeadline)
-          const EstimatedTime=DateAndTime(estimatedtime);
-
          return{    
                     EstimatedTime,
                     slack,

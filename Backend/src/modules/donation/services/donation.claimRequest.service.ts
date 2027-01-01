@@ -41,12 +41,20 @@ const ClaimRequestForDonationService=async(donationId:string)=>{
 
     }
 
+   const now =Date.now();
 
-    const claims=await CalcualateEstimatedSafeTotalTime(
-      voluenteersReachingTime,
-      AllClaims,
-      donationdata.safeDeliveryDeadline
-    ); 
+   const claims=AllClaims.map((x)=>{
+         
+        return {
+           ...x,
+           ...CalcualateEstimatedSafeTotalTime(
+               voluenteersReachingTime,
+               x.estimatedTime,
+               donationdata.safeDeliveryDeadline,
+               now
+           )
+        }
+    })
    
   
    return claims;
