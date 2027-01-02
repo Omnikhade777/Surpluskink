@@ -1,6 +1,6 @@
 import { DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError, { CalculateExpectedCompletionTime, EstimatedTimelines, findSlack } from "../../utils.js";
+import AppError, { findSlack } from "../../utils.js";
 import type { OtpObject } from "../Validate.Volunenters.js";
 import type {z} from "zod";
 import { FetchPickupData, VerifyOtp } from "../Config.js";
@@ -86,7 +86,11 @@ const VerifyDeliveryOtpService=async(pickupid:string,volunenteerId:string,otp:de
             }
         });
 
- 
+      return {
+
+            slack,
+            currentDate:new Date(Date.now())
+          }
     });
 
     return result;

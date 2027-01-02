@@ -82,7 +82,7 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
                             extraforunexpectedDelay:EstimatedTimelines.extraforunexpectedDelay
                          });
       
-       
+     
        const slack=findSlack(volunenterOfferdata.pickups.claim.donation.safeDeliveryDeadline!,estimatedtime);
 
 
@@ -154,7 +154,14 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
                status:VolunteerOfferStatus.DECLINED
               }
           });
+       
 
+          return {
+            estimatedtime,
+            safedeliveryDeadline:volunenterOfferdata.pickups.claim.donation.safeDeliveryDeadline,
+            slack,
+            currentDate:new Date(Date.now())
+          }
         
    });
 

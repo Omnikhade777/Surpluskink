@@ -1,13 +1,12 @@
 import AppError from "../../utils.js";
 import { Pre_Check_For_Inputs } from "../Config.js";
 import VerifyDeliveryOtpService from "../services/Voluenter.VerifyDeliveryOtp.service.js";
-import { OtpObject } from "../Validate.Volunenters.js";
 import type { Request,Response } from "express";
 
 const VerifyDeliveryOtpController=async(req:Request,res:Response)=>{
 
         const pickupId=String(req.params.pickupId)
-        const volunenteerId=String(req.User?.id);
+        const volunenteerId="ce6079d2-c2b7-415a-8479-b0bb3ca64363";
         const otp=req.body;
         
         const IsValid=await Pre_Check_For_Inputs(pickupId,volunenteerId,otp);

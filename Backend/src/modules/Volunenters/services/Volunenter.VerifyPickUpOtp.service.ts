@@ -14,7 +14,7 @@ export const VerifyPickUpOtpService=async(pickupId:string,volunenteerId:string,o
  const pickedUp=await prisma.$transaction(async(tx)=>{
     
     const pickupdata=await FetchPickupData(pickupId,volunenteerId,PickupStatus.ASSIGNED);
-
+    console.log(pickupdata)
      if(!pickupdata || !pickupdata?.claim.donation.safeDeliveryDeadline){
         throw new AppError("Pickupdata is missing",404);
      }
@@ -106,7 +106,15 @@ export const VerifyPickUpOtpService=async(pickupId:string,volunenteerId:string,o
             }
     });
     
-   return updatedPickup.claim.donation.status;
+ 
+
+ return {
+   estimatedtime,
+   safedeliveryDeadline:pickupdata?.claim.donation.safeDeliveryDeadline,
+   slack,
+   currentDate:new Date(Date.now()),
+   data:updatedPickup.claim.donation.status
+ }
     
  });
 
