@@ -3,7 +3,7 @@ import "dotenv/config"
 import crypto from "node:crypto";
 import type { ZodIssue } from "zod";
 import prisma from "../db.js";
-import { AvaibilityStatus } from "../../generated/prisma/enums.js";
+import { AvaibilityStatus, DeliveryRiskStatus } from "../../generated/prisma/enums.js";
 import { CalculateRealTimeDistanceAndTime } from "../service/ors.service.js";
 
 
@@ -176,6 +176,27 @@ export function findSlack(
 }
 
 
+
+export function CalculateDeliveryRiskStatus(
+    slack: number,
+    expiryDeadline: Date
+) :DeliveryRiskStatus{
+    if (Date.now() >= expiryDeadline.getTime()) {
+        return "EXPIRED";
+    }
+
+    if (slack <= 0) return "UNSAFE";
+
+    if (slack <= 10) return "CRITICAL";
+
+    if (slack <= 30) return "AT_RISK";
+
+    return "SAFE";
+}
+
+
+
+
 export function CalculateExpectedCompletionTime(
     { 
      pickupOtpVerification=0,
@@ -200,6 +221,7 @@ export function CalculateExpectedCompletionTime(
 
    return estimatedTime;
 }
+
 
 
 

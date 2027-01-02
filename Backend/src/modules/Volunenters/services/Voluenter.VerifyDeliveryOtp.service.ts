@@ -1,6 +1,6 @@
 import { DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError, { findSlack } from "../../utils.js";
+import AppError, { CalculateDeliveryRiskStatus, findSlack } from "../../utils.js";
 import type { OtpObject } from "../Validate.Volunenters.js";
 import type {z} from "zod";
 import { FetchPickupData, VerifyOtp } from "../Config.js";
@@ -22,7 +22,23 @@ const VerifyDeliveryOtpService=async(pickupid:string,volunenteerId:string,otp:de
        const currentTime=new Date(Date.now());
         
        const slack=findSlack(pickupdata?.claim.donation.safeDeliveryDeadline,currentTime);
-      console.log(slack)
+       
+       const deliveryRiskStatus=CalculateDeliveryRiskStatus(slack,pickupdata.claim.donation.expiryDeadLine!);
+            
+       const isupdated=await prisma.donation.update({
+                where:{
+                    id:pickupdata.claim.donation.id
+                },
+                data:{
+                    deliveryRiskStatus:deliveryRiskStatus
+                }
+              });
+    
+              
+       if(!isupdated){
+          throw new AppError("updation of riskstatus failed !",500);
+       }
+       
 
         if(slack<0){
          throw new AppError(`Remaining time is not sufficient for delivery ! . because slack is ${slack} min `,409)
@@ -33,6 +49,7 @@ const VerifyDeliveryOtpService=async(pickupid:string,volunenteerId:string,otp:de
         }
         
         const IsOptVerified=await VerifyOtp(otp.Otp,pickupdata.deliveryOtpHash);
+
         const now=new Date();
 
         if(!IsOptVerified){
@@ -89,7 +106,8 @@ const VerifyDeliveryOtpService=async(pickupid:string,volunenteerId:string,otp:de
       return {
 
             slack,
-            currentDate:new Date(Date.now())
+            currentDate:new Date(Date.now()),
+            deliveryRiskStatus
           }
     });
 

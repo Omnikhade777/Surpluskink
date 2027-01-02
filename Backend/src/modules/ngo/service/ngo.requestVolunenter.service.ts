@@ -1,7 +1,7 @@
 import { PickupStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
 import { CalculateRealTimeDistanceAndTime } from "../../../service/ors.service.js";
-import AppError, { CalculateExpectedCompletionTime, EstimatedTimelines, findSlack } from "../../utils.js";
+import AppError, { CalculateDeliveryRiskStatus, CalculateExpectedCompletionTime, EstimatedTimelines, findSlack } from "../../utils.js";
 
 
 const RequestVolunenterService=async(claimId:string,volunenterId:string)=>{
@@ -56,7 +56,25 @@ const RequestVolunenterService=async(claimId:string,volunenterId:string)=>{
         throw new AppError("No Donation is associated with this Claim",404)
     }                    
 
+
+
     const slack=findSlack(pickupdata.claim.donation.safeDeliveryDeadline,estimatedtime);
+     
+    const deliveryRiskStatus=CalculateDeliveryRiskStatus(slack,pickupdata.claim.donation.expiryDeadLine!);
+            
+            const isupdated=await prisma.donation.update({
+                where:{
+                    id:pickupdata.claim.donation.id
+                },
+                data:{
+                    deliveryRiskStatus:deliveryRiskStatus
+                }
+              });
+    
+              if(!isupdated){
+                 throw new AppError("updation of riskstatus failed !",500)
+              }
+
 
     if(slack<0){
         throw new AppError(`Deliverty is not possible for this ngo ! . because slack is ${slack} min `,409)
@@ -75,7 +93,7 @@ const RequestVolunenterService=async(claimId:string,volunenterId:string)=>{
     }
     
     
-    return volunenteroffer;
+    return {volunenteroffer,deliveryRiskStatus};
 }
 
 export default RequestVolunenterService;

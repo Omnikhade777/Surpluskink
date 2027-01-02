@@ -1,7 +1,7 @@
 
 import { PickupStatus, VolunteerOfferStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError, { CalcualateEstimatedSafeTotalTime, CalculateExpectedCompletionTime, EstimatedTimelines, findSlack, generateOtp } from "../../utils.js";
+import AppError, { CalcualateEstimatedSafeTotalTime, CalculateDeliveryRiskStatus, CalculateExpectedCompletionTime, EstimatedTimelines, findSlack, generateOtp } from "../../utils.js";
 import bcrypt from "bcrypt"
 //improvement and topic to learn (concurrency);
 
@@ -82,8 +82,24 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
                             extraforunexpectedDelay:EstimatedTimelines.extraforunexpectedDelay
                          });
       
-     
+      
        const slack=findSlack(volunenterOfferdata.pickups.claim.donation.safeDeliveryDeadline!,estimatedtime);
+         
+       const deliveryRiskStatus=CalculateDeliveryRiskStatus(slack,volunenterOfferdata.pickups.claim.donation.expiryDeadLine!);
+            
+       const isupdated=await prisma.donation.update({
+                where:{
+                    id:volunenterOfferdata.pickups.claim.donation.id
+                },
+                data:{
+                    deliveryRiskStatus:deliveryRiskStatus
+                }
+              });
+    
+              
+       if(!isupdated){
+          throw new AppError("updation of riskstatus failed !",500);
+       }
 
 
        if(slack<0){
@@ -114,8 +130,6 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
                 }
 
             });
-
-      console.log(pickup)
 
         if(pickup.count==0){
             throw new AppError("pickup is already assigned",409)
@@ -160,6 +174,7 @@ const RequestOperationsService=async(status:number,userid:string,requestId:strin
             estimatedtime,
             safedeliveryDeadline:volunenterOfferdata.pickups.claim.donation.safeDeliveryDeadline,
             slack,
+            deliveryRiskStatus,
             currentDate:new Date(Date.now())
           }
         

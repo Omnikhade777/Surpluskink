@@ -1,6 +1,6 @@
 import prisma from "../../../db.js";
 import type {z} from "zod";
-import AppError, { CalculateExpectedCompletionTime, EstimatedTimelines, findSlack, generateOtp } from "../../utils.js";
+import AppError, { CalculateDeliveryRiskStatus, CalculateExpectedCompletionTime, EstimatedTimelines, findSlack, generateOtp } from "../../utils.js";
 import { DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
 import type { OtpObject } from "../Validate.Volunenters.js";
 import { FetchPickupData, Hash_otp, VerifyOtp } from "../Config.js";
@@ -14,7 +14,7 @@ export const VerifyPickUpOtpService=async(pickupId:string,volunenteerId:string,o
  const pickedUp=await prisma.$transaction(async(tx)=>{
     
     const pickupdata=await FetchPickupData(pickupId,volunenteerId,PickupStatus.ASSIGNED);
-    console.log(pickupdata)
+
      if(!pickupdata || !pickupdata?.claim.donation.safeDeliveryDeadline){
         throw new AppError("Pickupdata is missing",404);
      }
@@ -27,13 +27,30 @@ export const VerifyPickUpOtpService=async(pickupId:string,volunenteerId:string,o
       
        
     const slack=findSlack(pickupdata?.claim.donation.safeDeliveryDeadline,estimatedtime);
+    
+     
+    const deliveryRiskStatus=CalculateDeliveryRiskStatus(slack,pickupdata.claim.donation.expiryDeadLine!);
+            
+       const isupdated=await prisma.donation.update({
+                where:{
+                    id:pickupdata.claim.donation.id
+                },
+                data:{
+                    deliveryRiskStatus:deliveryRiskStatus
+                }
+              });
+    
+              
+    if(!isupdated){
+          throw new AppError("updation of riskstatus failed !",500);
+       }
 
 
     if(slack<0){
          throw new AppError(`Remaining time is not sufficient for delivery ! . because slack is ${slack} min `,409)
        }
 
-       console.log(slack)
+    
 
     if(!pickupdata?.pickUpOtpHash){
         throw new AppError("PickUp is expired, No matching record for this pickup ID",404);
@@ -112,6 +129,7 @@ export const VerifyPickUpOtpService=async(pickupId:string,volunenteerId:string,o
    estimatedtime,
    safedeliveryDeadline:pickupdata?.claim.donation.safeDeliveryDeadline,
    slack,
+   deliveryRiskStatus,
    currentDate:new Date(Date.now()),
    data:updatedPickup.claim.donation.status
  }

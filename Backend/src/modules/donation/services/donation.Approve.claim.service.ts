@@ -1,6 +1,6 @@
-import { AvaibilityStatus, ClaimeStatus, DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
+import { AvaibilityStatus, ClaimeStatus, DeliveryRiskStatus, DonationStatus, PickupStatus } from "../../../../generated/prisma/enums.js";
 import prisma from "../../../db.js";
-import AppError, { CalculateExpectedCompletionTime, DateAndTime, EstimatedTimelines, findSlack, NearbyVolunenteersReachingTime} from "../../utils.js";
+import AppError, { CalculateDeliveryRiskStatus, CalculateExpectedCompletionTime, DateAndTime, EstimatedTimelines, findSlack, NearbyVolunenteersReachingTime} from "../../utils.js";
 import type { ResponseForNgo } from "../validate.donation.js";
 import type {z} from "zod"
 
@@ -66,10 +66,25 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,es
 
          
          if(!donationdata.safeDeliveryDeadline){
-            throw new AppError("safe Deadline is missing",400);
+            throw new AppError("Donation data is missing",404);
          }
 
-          const slack=findSlack(donationdata.safeDeliveryDeadline,estimatedtime);
+        const slack=findSlack(donationdata.safeDeliveryDeadline,estimatedtime);
+             
+        const deliveryRiskStatus=CalculateDeliveryRiskStatus(slack,donationdata.expiryDeadLine!);
+        
+        const isupdated=await prisma.donation.update({
+            where:{
+                id:donationdata.id
+            },
+            data:{
+                deliveryRiskStatus:deliveryRiskStatus
+            }
+          });
+
+          if(!isupdated){
+             throw new AppError("updation of riskstatus failed !",500)
+          }
           
           if(slack<0){
              throw new AppError(`Deliverty is not possible for this ngo ! . because slack is ${slack} min `,409)
@@ -138,7 +153,8 @@ const ApproveClaimService=async(ngoid:string,donationId:string,claimId:string,es
                     donationId:approveclaim.donationId,
                     ngoid:approveclaim.ngoId,
                     claimId:approveclaim.id,
-                    safeDeliveryDeadline:SafeDeliveryDeadline
+                    safeDeliveryDeadline:SafeDeliveryDeadline,
+                    deliveryRiskStatus
                 }
     });
 

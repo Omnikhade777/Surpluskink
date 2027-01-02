@@ -129,6 +129,8 @@ model Donation {
   publishedAt       DateTime?     
   expiryDeadLine    DateTime?
   safeDeliveryDeadline DateTime?
+  lastRiskCalculatedAt DateTime?
+  deliveryRiskStatus DeliveryRiskStatus?
   estimatedMeal     Int   //idealy it shoudl be not null 
   estimatedMealUnit QuantityUnit      @default(KG)
   status            DonationStatus    @default(DRAFT)
@@ -380,4 +382,12 @@ enum UserRole {
   DONOR
   VOLUNTEER
   ANY
+}
+
+enum DeliveryRiskStatus {
+  SAFE
+  AT_RISK
+  CRITICAL
+  UNSAFE
+  EXPIRED
 }
